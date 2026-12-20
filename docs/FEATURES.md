@@ -50,7 +50,7 @@ here, the test and the changelog together. Never bend a test just to make it pas
 ## What you see
 
 - **SHOW-1** Raid shows every group at once; Box shows the group you're on.
-- **SHOW-2** In Raid, the pointer marks your group and a gold box your target, or the two swapped.
+- **SHOW-2** In Raid, the pointer marks your group and a gold box your target, or the two swapped, or a gold box on both (DOUBLE BOX).
 - **SHOW-3** Grid2: a gold box or arrow around the selected group, on Grid2's own frames.
 - **SHOW-4** Grid2 mode: none of our frames show, the game's frames are left alone, and every key works.
 - **SHOW-5** Grid2 is optional: without it, or in another mode, there's no marker and no error.

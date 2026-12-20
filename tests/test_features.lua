@@ -342,10 +342,14 @@ feature("SHOW-2", "Raid: the pointer marks your group, the gold box your target 
   w.click("PTM3"); w.press(NEXT)
   local x = w.ns.RaidCellPos(2, 1)
   ok(at[1]:IsVisible()); eq(at[2], "below"); eq(at[3].points[1][4], x, "under group 2")
+  local groupPointer = at[1]
   ok(w.cell("B3").threatBox[1]:IsShown(), "gold box"); eq(w.cell("B2").threatBox[1]:IsShown(), false)
   eq(w.cell("B3").ring:IsShown(), false)
   w.env.PTM_DB.look = "current"; w.ns.Changed(); w.tick()
   ok(w.cell("B3").ring:IsShown(), "pointer on your target"); eq(w.cell("B3").threatBox[1]:IsShown(), false)
+  w.env.PTM_DB.look = "boxes"; w.ns.Changed(); w.tick() -- DOUBLE BOX: both a gold box, no pointer
+  ok(w.cell("B3").threatBox[1]:IsShown(), "double box: gold box on your target"); eq(w.cell("B3").ring:IsShown(), false, "no pointer")
+  eq(groupPointer:IsShown(), false, "no pointer on the group")
   clean(w)
 end)
 feature("SHOW-3", "Grid2: a gold box or arrow on the selected group, right on Grid2's own frames", function()

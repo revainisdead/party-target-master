@@ -268,6 +268,9 @@ H.test("TARGET ARROW: party POINTER + member BOX by default; the old look when p
   H.eq(H.Load({}).Redesign(), true)
   H.eq(H.Load({ look = "current" }).Redesign(), false, "party BOX, member POINTER")
   H.eq(H.Load({ look = "banana" }).Redesign(), true)
+  local b = H.Load({ look = "boxes" })
+  H.eq(b.Redesign(), false, "DOUBLE BOX: no party pointer"); H.eq(b.core.MemberBox(), true, "and the member box")
+  H.eq(H.Load({ look = "current" }).core.MemberBox(), false); H.eq(H.Load(nil).core.MemberBox(), true)
 end)
 
 H.group("core: performance timing")

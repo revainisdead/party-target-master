@@ -381,8 +381,12 @@ local function YouFirst() -- Lab only (MeFirst); and never with Grid2 on screen 
 end
 local function ShowRows() return ShowBox() or RaidOn() end -- box rows or raid cells are on screen
 -- TARGET ARROW > Party / Member: by default the party (selected group) gets the Designer's pointer and your
--- target the gold box on its row's edge; PTM_DB.look = "current" swaps them (docs/plans/redesign.md)
-local function Redesign() return Choice("look", "party", "current") == "party" end -- party POINTER, member BOX
+-- target the gold box on its row's edge; PTM_DB.look = "current" swaps them (docs/plans/redesign.md);
+-- "boxes": no pointer, both get a gold box (DOUBLE BOX)
+function ns.core.Look() return Choice("look", "party", "current", "boxes") end
+local function Redesign() return ns.core.Look() == "party" end -- party POINTER, member BOX
+-- your target gets the gold box on its row (party POINTER, or DOUBLE BOX)
+function ns.core.MemberBox() local l = ns.core.Look(); return l == "party" or l == "boxes" end
 local function MarkStyle() return Choice("pointerMark", "box", "arrow") end
 -- GROUPS PER ROW: members always stack top to bottom inside a group; groups go side by side in order
 -- (1, 2, 3... left to right), this many per row, then the next row (1 = stacked, 8 = one long row);

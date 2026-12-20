@@ -59,7 +59,7 @@ The group keys have an on/off switch in the settings (a green check when on): sw
 
 Pick how the group shows on screen:
 
-- **Raid:** the addon's own raid frames, every group at once. A pointer marks the group you're on and a gold box marks your target (or swap them: pointer on your target, box around the group).
+- **Raid:** the addon's own raid frames, every group at once. A pointer marks the group you're on and a gold box marks your target (or swap them: pointer on your target, box around the group; or a gold box on both).
 - **Box:** a small window with the group you're on.
 - **Grid2:** a marker for the selected group on your Grid2 raid frames.
 - **Both:** the box plus that marker.

@@ -56,10 +56,11 @@ onLabel:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 0, -11)
 onLabel:SetText("Pointer on:")
 local onTiles = {}
 for i, o in ipairs({ { look = "party", label = "PARTY", tip = "The pointer marks the group you're on; your target gets the gold box." },
-  { look = "current", label = "MEMBER", tip = "The pointer marks your target's row; the group gets the gold box." } }) do
+  { look = "current", label = "MEMBER", tip = "The pointer marks your target's row; the group gets the gold box." },
+  { look = "boxes", label = "NONE", tip = "No pointer: the group and your target each get a gold box (DOUBLE BOX)." } }) do
   local b = CreateFrame("Button", nil, win)
-  b:SetSize(80, 20)
-  b:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 70 + (i - 1) * 86, -6)
+  b:SetSize(64, 20)
+  b:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 70 + (i - 1) * 68, -6)
   b.bg = b:CreateTexture(nil, "BACKGROUND")
   b.bg:SetAllPoints()
   b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -86,7 +87,7 @@ for i, o in ipairs({ { look = "party", label = "PARTY", tip = "The pointer marks
     ns.Changed()
     win.Update()
   end)
-  b.party = i == 1
+  b.party, b.look = i == 1, o.look
   onTiles[i] = b
 end
 
@@ -290,18 +291,21 @@ local function Update(fight)
   colorSw:SetColorTexture(tc[1], tc[2], tc[3], 1)
   desc:SetText(st.desc or "")
   for _, b in ipairs(buttons) do b.check:SetShown(b.key == st.key) end
-  local party = ns.Redesign()
+  local party, look = ns.Redesign(), ns.core.Look()
   for _, b in ipairs(onTiles) do
-    local on = b.party == party
+    local on = b.look == look
     b.edge:SetShown(on)
     b.bg:SetColorTexture(on and 0.2 or 0.12, on and 0.22 or 0.12, on and 0.2 or 0.12, 1)
   end
   -- pointer on the party shows in RAID mode only: in BOX / BOTH the style list grays out and says so
-  local used = not party or ns.RaidOn()
+  local used = look == "current" or (party and ns.RaidOn())
   if not used then list:Hide() end
   pick:SetEnabled(used)
   pick:SetAlpha(used and 1 or 0.45)
-  if not used then desc:SetText("The pointer on your party shows in RAID mode only. Pick MEMBER above to use it here.") end
+  if not used then
+    desc:SetText(look == "boxes" and "No pointer: both get a gold box (DOUBLE BOX). Pick PARTY or MEMBER above to use one."
+      or "The pointer on your party shows in RAID mode only. Pick MEMBER above to use it here.")
+  end
   UpdateHeals()
   local set = ns.styles.Icons()
   if fight == nil then fight = ns.S.inCombat or InCombatLockdown() end -- macros can't change in combat: the sets and the row gray out

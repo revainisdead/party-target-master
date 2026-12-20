@@ -835,7 +835,8 @@ function Row:Draw(unit, fake, pickSel, seed)
   self.threat:SetShown(shown and thr)
   self.dispel:SetShown(shown and dot and (not GridMode() or DotKind(kinds) ~= nil)) -- GRID: no gray corner square
   -- Lab: target member = BOX puts the gold edge box here instead (the Designer preview always shows the pointer)
-  self.ring:SetShown(shown and selected and (self.isPreview or not ns.Redesign()) and true or false)
+  local look = ns.core.Look()
+  self.ring:SetShown(shown and selected and look ~= "boxes" and (self.isPreview or look == "current") and true or false)
   ns.styles.TestClick(self.ring, S.testing)
   if shown then
     local c = CLASS_COLOR[class] or RAID_CLASS_COLORS[class] or { r = 0.7, g = 0.7, b = 0.7 }
@@ -865,7 +866,7 @@ function Row:Draw(unit, fake, pickSel, seed)
     end
     -- the edge box is only ever your target (gold, when TARGET ARROW gives the member the BOX). Threat shows
     -- only on the strip at the front of the row, never on the bar's edge.
-    local tbox = ns.Redesign() and selected and not self.isPreview and true or false
+    local tbox = ns.core.MemberBox() and selected and (not self.isPreview or look == "boxes") and true or false
     -- dispel box: just inside the gold box while that's on the edge (lines are 2px), else out on the edge
     local inset = tbox and 2 or 0
     if self.dispelInset ~= inset then self.dispelInset = inset; PlaceBox(self.dispelBox, inset) end

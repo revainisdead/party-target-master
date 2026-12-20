@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- TARGET ARROW: a third choice, DOUBLE BOX. The group you're on and your target each get a gold box, no pointer (the group's box stands a little further out so the two never run together). Also in the Arrow Designer: Pointer on NONE.
 - Offline healers: no mana strip.
 - In the Lab: Mark my group. Your role's icon (tank, healer or damage), in red, over the raid group you're in.
 - Offline members: the whole bar turns dark gray, with just a hint of their class color, next to the "offline" label.

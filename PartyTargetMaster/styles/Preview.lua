@@ -45,13 +45,14 @@ function ns.styles.NewPreview(parent, width)
     local cw, ch = ns.CellW(), ns.CellH()
     local gh = 5 * (ch + 1) - 1
     local party = ns.Redesign()
+    local boxes = ns.core.Look() == "boxes" -- DOUBLE BOX: no pointer, centered
     local areaH = gh + 2 * POINTER_ROOM
     area:SetHeight(areaH)
     group:SetSize(cw, gh)
     group:ClearAllPoints()
     -- room for the row pointer on its side (TARGET ARROW), else centered
     local x = math.floor((width - cw) / 2)
-    if not party then x = ns.styles.Side() == "right" and 12 or (width - cw - 12) end
+    if not party and not boxes then x = ns.styles.Side() == "right" and 12 or (width - cw - 12) end
     group:SetPoint("TOPLEFT", area, "TOPLEFT", x, -POINTER_ROOM)
     for i, row in ipairs(rows) do
       row.slot:SetSize(cw, ch)

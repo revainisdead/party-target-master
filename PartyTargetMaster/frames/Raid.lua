@@ -426,9 +426,11 @@ do
     end
     FitBg(lastG)
     local l, r, t, b = GroupRect(g)
+    -- DOUBLE BOX: the group's box stands 2px further out, so it never runs into your target's box on the row
+    local pad = ns.core.Look() == "boxes" and 4 or 2
     raidMark:ClearAllPoints()
-    raidMark:SetPoint("TOPLEFT", raid, "TOPLEFT", l - 2, t + 2)
-    raidMark:SetSize(r - l + 4, t - b + 4)
+    raidMark:SetPoint("TOPLEFT", raid, "TOPLEFT", l - pad, t + pad)
+    raidMark:SetSize(r - l + 2 * pad, t - b + 2 * pad)
     if ns.Redesign() then -- Lab: target party = POINTER (the Designer's pointer, under the group, pointing up)
       local np = 0 -- the group's shown pets: the pointer goes under them
       if S.testing then
