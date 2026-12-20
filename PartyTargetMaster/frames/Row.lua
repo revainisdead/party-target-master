@@ -625,18 +625,23 @@ end
 local ROLE_ART = {
   TANK = { "roleicon-tiny-tank", 0, 19 / 64, 22 / 64, 41 / 64 },
   HEALER = { "roleicon-tiny-healer", 20 / 64, 39 / 64, 1 / 64, 20 / 64 },
+  DAMAGER = { "roleicon-tiny-dps", 20 / 64, 39 / 64, 22 / 64, 41 / 64 }, -- only for your group's mark (Raid.lua)
 }
+-- A role's icon on a texture: the game's atlas, else the older role picture (shared with the raid frames' mark)
+function ns.frames.RoleIcon(t, role)
+  local art = ROLE_ART[role] or ROLE_ART.DAMAGER
+  if not (t.SetAtlas and t:SetAtlas(art[1])) then
+    t:SetTexture("Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES")
+    t:SetTexCoord(art[2], art[3], art[4], art[5])
+  end
+end
 function Row:SetRole(role)
-  local art = ROLE_ART[role]
+  local art = (role == "TANK" or role == "HEALER") and ROLE_ART[role] -- rows: tank and healer badges only
   if art and role ~= self.roleArt then
     self.roleArt = role
-    local t = self.roleIcon
-    if not (t.SetAtlas and t:SetAtlas(art[1])) then
-      t:SetTexture("Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES")
-      t:SetTexCoord(art[2], art[3], art[4], art[5])
-    end
+    ns.frames.RoleIcon(self.roleIcon, role)
   end
-  local on = art ~= nil
+  local on = art and true or false
   if on ~= self.hasRole then self.hasRole = on; self:PlaceName() end
   self.roleIcon:SetShown(on)
 end
@@ -771,6 +776,7 @@ local function Offline(unit, fake, isPet)
   return ok and Plain(on) and on == false
 end
 ns.frames.Offline = Offline
+ns.frames.Role = Role -- a member's role (tank / healer / damage), nil when unknown
 -- Draw one self (box self, raid cell or TEST preview cell). unit: a real unit or nil.
 -- fake: a TEST entry {name, CLASS, hp%, icons, dispel, threat%} or nil. seed varies test timers.
 function Row:Draw(unit, fake, pickSel, seed)

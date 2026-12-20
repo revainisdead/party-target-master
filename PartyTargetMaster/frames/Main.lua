@@ -279,7 +279,7 @@ local function RefreshInner()
   -- pets in RAID mode show under their group in raid order (the pet headers don't put you first), so
   -- PTM6-10 count them in that order there: rawOrder = each group's members in raid order
   local rawOrder = {}
-  S.myGroup = nil -- the raid group you're in (Lab: your group's mark); nil out of a raid
+  S.myGroup, S.myUnit = nil, nil -- the raid group you're in and your raid unit (Lab: your group's mark)
   if S.testing then
     -- no real units: keys only move the on-screen highlight
   elseif IsInRaid() then
@@ -291,7 +291,7 @@ local function RefreshInner()
         rawOrder[g] = rawOrder[g] or {}
         table.insert(rawOrder[g], u)
         local isMe = UnitIsUnit(u, "player")
-        if isMe then S.myGroup = g end
+        if isMe then S.myGroup, S.myUnit = g, u end
         if you and isMe then table.insert(units[g], 1, u); mine = g -- you first
         else table.insert(units[g], u) end
       end

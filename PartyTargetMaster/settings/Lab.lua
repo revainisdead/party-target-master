@@ -106,7 +106,7 @@ local mineNote = lab:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 mineNote:SetPoint("TOPLEFT", 14, -304)
 mineNote:SetWidth(W - 28)
 mineNote:SetJustifyH("LEFT")
-mineNote:SetText("Raid frames: a small white arrow over the group you're in.")
+mineNote:SetText("Raid frames: your role's icon (tank, healer or damage), in red, over the group you're in.")
 mine:SetScript("OnClick", function(self)
   PTM_DB.myGroupMark = self:GetChecked() and true or false
   ns.Changed()

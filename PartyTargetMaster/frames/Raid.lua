@@ -174,12 +174,15 @@ do
   local gArea = CreateFrame("Frame", nil, raid)
   local gPointer = ns.styles.NewMarker(raid)
   gPointer:SetFrameLevel(raid:GetFrameLevel() + 20)
-  -- Lab: your group's mark: a small white arrow over the group you're in (myArea is that group's shape)
-  local myArea = CreateFrame("Frame", nil, raid)
-  local myMark = ns.styles.NewMarker(raid)
+  -- Lab: your group's mark: your role's icon (tank / healer / damage) over the group you're in, tinted red so it
+  -- doesn't read as the tank and healer badges on the health bars
+  local myMark = CreateFrame("Frame", nil, raid)
   myMark:SetFrameLevel(raid:GetFrameLevel() + 21)
+  myMark:SetSize(14, 14)
   myMark:Hide()
-  local MY_COLOR = { 1, 1, 1 }
+  local myIcon = myMark:CreateTexture(nil, "OVERLAY")
+  myIcon:SetAllPoints()
+  myMark.icon = myIcon
   ns.frames.myGroupMark = myMark
 
   -- GROUPS PER ROW, at most what fits on the screen at this size (the rest wraps to the next row)
@@ -448,23 +451,26 @@ do
       gPointer:Hide()
     end
     raidMark:Show()
-    -- Lab: your group's mark. TEST RAID: the group with "Me" in it (your name)
-    local myG = S.myGroup
+    -- Lab: your group's mark, with your role (no role picked: the damage icon). TEST RAID: the group with "Me"
+    local myG, myRole = S.myGroup, S.myUnit and ns.frames.Role(S.myUnit)
     if S.testing then
       myG = nil
       local me = UnitName("player")
       for gg = 1, 8 do
-        for _, e in pairs(names[gg] or {}) do if type(e) == "table" and e[1] == me then myG = gg end end
+        for _, e in pairs(names[gg] or {}) do if type(e) == "table" and e[1] == me then myG, myRole = gg, e[8] end end
       end
     end
-    local tri
-    for _, st in ipairs(ns.styles.list) do if st.key == "triangle" then tri = st end end
-    if ns.core.MyGroupMark() and myG and myG <= (S.raidN or 8) and tri then
-      local ml, mr, mt, mb = GroupRect(myG)
-      myArea:ClearAllPoints()
-      myArea:SetPoint("TOPLEFT", raid, "TOPLEFT", ml, mt)
-      myArea:SetSize(mr - ml, mt - mb)
-      ns.styles.Shape(myMark, tri, 10, MY_COLOR, "above", myArea)
+    if ns.core.MyGroupMark() and myG and myG <= (S.raidN or 8) then
+      myRole = (myRole == "TANK" or myRole == "HEALER") and myRole or "DAMAGER"
+      if myMark.role ~= myRole then
+        myMark.role = myRole
+        ns.frames.RoleIcon(myIcon, myRole)
+        myIcon:SetDesaturated(true) -- gray first, then red: its own color, apart from the badges
+        myIcon:SetVertexColor(1, 0.3, 0.3)
+      end
+      local ml, mr, mt = GroupRect(myG)
+      myMark:ClearAllPoints()
+      myMark:SetPoint("BOTTOM", raid, "TOPLEFT", (ml + mr) / 2, mt + 1)
       myMark:Show()
     else
       myMark:Hide()
