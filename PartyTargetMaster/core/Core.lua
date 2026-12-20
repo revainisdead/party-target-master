@@ -254,16 +254,16 @@ end
 -- DETAIL: presets (CLEAN / TANK / HEALER / FULL) set the parts below, where you can see them;
 -- flip a part yourself and no preset matches ("custom"). PTM_DB.parts holds the switches.
 -- On/off parts (the PRESETS switches), plus hotsFrom ("mine"/"all", shown in OPTIONS) which FULL vs HEALER sets
-local DETAIL_PARTS = { "threat", "mana", "roles", "cc", "dispel", "forecast", "hots", "bigDef", "lowHp", "hpText", "pets", "hotsFrom" }
+local DETAIL_PARTS = { "threat", "mana", "tankBadge", "healerBadge", "cc", "dispel", "forecast", "hots", "bigDef", "lowHp", "hpText", "pets", "hotsFrom" }
 local DETAIL_PRESETS = {
   { key = "clean", label = "CLEAN", tip = "Names and health. Nothing else.",
-    parts = { threat = false, mana = false, roles = false, cc = false, dispel = false, forecast = false, hots = false, bigDef = false, lowHp = false, hpText = false, pets = false, hotsFrom = "mine" } },
+    parts = { threat = false, mana = false, tankBadge = false, healerBadge = false, cc = false, dispel = false, forecast = false, hots = false, bigDef = false, lowHp = false, hpText = false, pets = false, hotsFrom = "mine" } },
   { key = "tank", label = "TANK", tip = "For tanks: threat, the healers' mana, tank shields and crowd control. No HoTs.",
-    parts = { threat = true, mana = true, roles = true, cc = true, dispel = false, forecast = false, hots = false, bigDef = false, lowHp = true, hpText = true, pets = false, hotsFrom = "mine" } },
+    parts = { threat = true, mana = true, tankBadge = true, healerBadge = true, cc = true, dispel = false, forecast = false, hots = false, bigDef = false, lowHp = true, hpText = true, pets = false, hotsFrom = "mine" } },
   { key = "healer", label = "HEALER", tip = "Everything a healer needs, with YOUR HoTs and shields. No pets.",
-    parts = { threat = true, mana = true, roles = true, cc = true, dispel = true, forecast = true, hots = true, bigDef = true, lowHp = true, hpText = true, pets = false, hotsFrom = "mine" } },
+    parts = { threat = true, mana = true, tankBadge = true, healerBadge = true, cc = true, dispel = true, forecast = true, hots = true, bigDef = true, lowHp = true, hpText = true, pets = false, hotsFrom = "mine" } },
   { key = "full", label = "FULL", tip = "Like Healer, plus HoTs and shields from other healers, and pets.",
-    parts = { threat = true, mana = true, roles = true, cc = true, dispel = true, forecast = true, hots = true, bigDef = true, lowHp = true, hpText = true, pets = true, hotsFrom = "all" } },
+    parts = { threat = true, mana = true, tankBadge = true, healerBadge = true, cc = true, dispel = true, forecast = true, hots = true, bigDef = true, lowHp = true, hpText = true, pets = true, hotsFrom = "all" } },
 }
 local function DefaultPreset()
   for _, p in ipairs(DETAIL_PRESETS) do if p.key == DEFAULTS.preset then return p end end
@@ -274,7 +274,8 @@ local function Parts() return PTM_DB and PTM_DB.parts or DefaultPreset().parts e
 local function Part(k) return Parts()[k] end
 local function ThreatOn() return Part("threat") == true end
 local function ManaOn() return Part("mana") == true end
-local function RolesOn() return Part("roles") == true end
+local function TankBadgeOn() return Part("tankBadge") == true end -- the tank shield before the name
+local function HealerBadgeOn() return Part("healerBadge") == true end -- the healer cross
 local function CcOn() return Part("cc") == true end
 local function DispelOn() return Part("dispel") == true end
 local function ForecastOn() return Part("forecast") == true end
@@ -416,7 +417,8 @@ ns.OFF, ns.HotsMode = OFF, HotsMode
 ns.LowHpOn, ns.DANGER_COLOR, ns.HpTextMode = LowHpOn, DANGER_COLOR, HpTextMode
 ns.PetsOn, ns.PetUnit, ns.PET_COLOR = PetsOn, PetUnit, PET_COLOR
 ns.TARGET_COLOR, ns.FORECAST_COLOR, ns.COLOR_SLOTS, ns.ApplyColors, ns.BOX_COLOR = TARGET_COLOR, FORECAST_COLOR, COLOR_SLOTS, ApplyColors, BOX_COLOR
-ns.DETAIL_PARTS, ns.DETAIL_PRESETS, ns.Part, ns.ThreatOn, ns.ManaOn, ns.RolesOn = DETAIL_PARTS, DETAIL_PRESETS, Part, ThreatOn, ManaOn, RolesOn
+ns.DETAIL_PARTS, ns.DETAIL_PRESETS, ns.Part, ns.ThreatOn, ns.ManaOn = DETAIL_PARTS, DETAIL_PRESETS, Part, ThreatOn, ManaOn
+ns.TankBadgeOn, ns.HealerBadgeOn = TankBadgeOn, HealerBadgeOn
 ns.CcOn, ns.DispelOn, ns.BigDefOn, ns.MatchingPreset = CcOn, DispelOn, BigDefOn, MatchingPreset
 ns.HotsMax, ns.ForecastOn, ns.TimerStyle, ns.ShowBox, ns.ShowMode = HotsMax, ForecastOn, TimerStyle, ShowBox, ShowMode
 ns.CcTimerStyle, ns.CC_NUM_W = CcTimerStyle, CC_NUM_W

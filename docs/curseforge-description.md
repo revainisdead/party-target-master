@@ -67,7 +67,7 @@ Each member shows, at a glance:
 - **A dispel box** for the kinds *you* can cure (your class is picked for you)
 - **Crowd control:** stuns, fears and sheep, with a timer
 - **Threat** on the mob, from safe to "it's on them"
-- **Priority role**: a **tank shield** and a **healer cross** before the name, and **healer mana**
+- **Tank badge** and **Healer badge**: a **tank shield** and a **healer cross** before the name (each on its own switch), and **healer mana**
 - **A low-health glow** just above and below the bar when someone drops under 25%
 - **Out of range** (past 40 yards): the whole row goes gray and faded, so you know who you can't heal right now. Offline members look the same and say "offline"
 - **Pets** under their group, if you want them (one switch)

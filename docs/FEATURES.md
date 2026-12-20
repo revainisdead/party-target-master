@@ -67,7 +67,7 @@ Each part has an on / off switch.
   information, and nothing changes when you learn it (every class: `tests/test_classes.lua`).
 - **MEMBER-5** Crowd control. Other debuffs don't show.
 - **MEMBER-6** Threat on the mob: gray, yellow (50%), orange (75%), red (100%).
-- **MEMBER-7** Priority role: the tank shield and the healer cross before the name (on by default). Healers' mana.
+- **MEMBER-7** Tank badge and Healer badge: the tank shield and the healer cross before the name, each on its own switch (on by default). Healers' mana.
 - **MEMBER-8** A low-health glow under 25%. Not for the dead or offline.
 - **MEMBER-9** Out of range: gray and faded. Offline: the same, and it says "offline".
 - **MEMBER-10** Pets under their group, also when summoned mid-fight.

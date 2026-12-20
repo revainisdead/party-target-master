@@ -5,7 +5,8 @@ local Report, Extra, NAME_W, DISPEL, MAX_ICON = ns.Report, ns.Extra, ns.NAME_W, 
 local GridMode, CellW, CellH = ns.GridMode, ns.CellW, ns.CellH
 local ICON, ICON_STEP, TIMER_SIZE, DOT_ROOM, ThreatPctColor, OFF = ns.ICON, ns.ICON_STEP, ns.TIMER_SIZE, ns.DOT_ROOM, ns.ThreatPctColor, ns.OFF
 local HotsMode, HotsMax, ForecastOn, Plain, PRIORITY_SET = ns.HotsMode, ns.HotsMax, ns.ForecastOn, ns.Plain, ns.PRIORITY_SET
-local ThreatOn, ManaOn, RolesOn, CcOn, DispelOn, BigDefOn = ns.ThreatOn, ns.ManaOn, ns.RolesOn, ns.CcOn, ns.DispelOn, ns.BigDefOn
+local ThreatOn, ManaOn, CcOn, DispelOn, BigDefOn = ns.ThreatOn, ns.ManaOn, ns.CcOn, ns.DispelOn, ns.BigDefOn
+local TankBadgeOn, HealerBadgeOn = ns.TankBadgeOn, ns.HealerBadgeOn
 local HOT_SET, ThreatColor, Scan, DotKind, InitIcon, InitDot = ns.HOT_SET, ns.ThreatColor, ns.Scan, ns.DotKind, ns.InitIcon, ns.InitDot
 local NewContainer, Group, DropContainer, HotRemaining = ns.NewContainer, ns.Group, ns.DropContainer, ns.HotRemaining
 local InitCC, CcTimerStyle, CC_NUM_W = ns.InitCC, ns.CcTimerStyle, ns.CC_NUM_W
@@ -131,7 +132,7 @@ function Row.New(slot)
   manaBg:SetColorTexture(0, 0, 0, 0.85)
   mana:Hide()
   row.mana = mana
-  -- Priority role: tanks and healers get the game's role icon (shield / cross) before the name (Row:SetRole)
+  -- Tank badge / Healer badge: tanks and healers get the game's role icon (shield / cross) before the name (Row:SetRole)
   local roleIcon = top:CreateTexture(nil, "OVERLAY", nil, 2)
   roleIcon:SetSize(10, 10)
   roleIcon:SetPoint("LEFT", bar, "LEFT", 1, 0)
@@ -811,7 +812,7 @@ function Row:Draw(unit, fake, pickSel, seed)
     role = Role(unit)
   end
   local shown = type(name) ~= "nil" -- type(): safe even for a value the game hides
-  self:SetRole(shown and RolesOn() and (role == "TANK" or role == "HEALER") and role or nil) -- Priority role
+  self:SetRole(shown and ((role == "TANK" and TankBadgeOn()) or (role == "HEALER" and HealerBadgeOn())) and role or nil) -- the badges
   self.manaOn = shown and ManaOn() and role == "HEALER" or false
   self.fakeMana = fake and fakeMana or nil
   self.bar:SetShown(shown)

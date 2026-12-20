@@ -131,7 +131,7 @@ end)
 
 H.group("core: parts switches")
 H.test("each part accessor reads its own switch (true only when exactly true)", function()
-  local map = { threat = "ThreatOn", mana = "ManaOn", roles = "RolesOn", cc = "CcOn", dispel = "DispelOn",
+  local map = { threat = "ThreatOn", mana = "ManaOn", tankBadge = "TankBadgeOn", healerBadge = "HealerBadgeOn", cc = "CcOn", dispel = "DispelOn",
     forecast = "ForecastOn", bigDef = "BigDefOn", lowHp = "LowHpOn", pets = "PetsOn" }
   for part, fn in pairs(map) do
     H.eq(H.Load({ parts = { [part] = true } })[fn](), true, fn .. " on")

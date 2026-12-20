@@ -136,6 +136,13 @@ events:SetScript("OnEvent", function(_, event)
     PTM_DB.parts = {}
     for k, v in pairs(ns.core.DefaultPreset().parts) do PTM_DB.parts[k] = v end
   end
+  -- Priority role became two switches (Tank badge, Healer badge): both start the way it was
+  if PTM_DB.parts.roles ~= nil then
+    for _, k in ipairs({ "tankBadge", "healerBadge" }) do
+      if PTM_DB.parts[k] == nil then PTM_DB.parts[k] = PTM_DB.parts.roles end
+    end
+    PTM_DB.parts.roles = nil
+  end
   -- a switch added later starts the way your preset has it (else the default preset's), so the preset still matches
   local from = ns.core.DefaultPreset()
   for _, p in ipairs(ns.DETAIL_PRESETS) do

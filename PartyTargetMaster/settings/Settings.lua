@@ -395,9 +395,9 @@ local SWITCHES = {
   { key = "bigDef", label = "Big defensives first", c = { 1, 0.82, 0 }, tip = "Big defensives and tank cooldowns from anyone (BoP, Ice Block, Shield Wall...) take the first icon, gold-framed. Needs HoTs on." },
   { key = "hpText", label = "Health number", c = { 0.9, 0.9, 0.9 }, tip = "Health left, small at the bar's right end. % or number: OPTIONS below." },
   { key = "lowHp", label = "Low health glow", c = { 1, 0.15, 0.15 }, tip = "A pulsing red glow around anyone under 25% health." },
-  -- the last line: Priority role (on in most presets) left, Pets (off) right; the spot right of Low health glow stays empty
-  { key = "roles", label = "Priority role", c = { 0.75, 0.75, 0.8 }, slot = 11, tip = "Tanks and healers get their role icon before the name: the shield and the cross." },
-  { key = "pets", label = "Pets", slot = 12, c = { 0.3, 0.8, 0.3 }, tip = "Pets under their group, in green. /click PTM6 to PTM10 target them, top to bottom." },
+  { key = "pets", label = "Pets", c = { 0.3, 0.8, 0.3 }, tip = "Pets under their group, in green. /click PTM6 to PTM10 target them, top to bottom." },
+  { key = "tankBadge", label = "Tank badge", c = { 0.75, 0.75, 0.8 }, tip = "Tanks get the role shield before their name." },
+  { key = "healerBadge", label = "Healer badge", c = { 0.6, 1, 0.6 }, tip = "Healers get the role cross before their name." },
 }
 -- OPTIONS: the multi-choice settings (PRESETS holds only on/off switches). Click a tile to switch;
 -- grayed out while the part it belongs to is off.
