@@ -707,6 +707,22 @@ H.test("not in a raid: the background ends at the last member, pets under them; 
   eq(Bottom(r), "box", "a raid: the full group, clean")
   clean(w); clean(r)
 end)
+H.group("Lab: mark my group (in the pretend game)")
+H.test("a small arrow over the group you're in; off by default; follows you when you're moved", function()
+  local w = World.Raid({ 5, 5, 5 }, { myGroup = 2 })
+  w.ns.Changed(); w.tick()
+  local mark = w.ns.frames.myGroupMark
+  eq(mark:IsShown(), false, "off by default")
+  w.env.PTM_DB.myGroupMark = true; w.ns.Changed(); w.tick()
+  ok(mark:IsShown(), "on: shown"); eq(w.ns.S.myGroup, 2, "over group 2")
+  w.move("B1", 3); w.tick() -- you (B1) are moved to group 3
+  ok(mark:IsShown(), "still shown after the move"); eq(w.ns.S.myGroup, 3, "now over group 3")
+  w.fight(); w.tick(); ok(mark:IsShown(), "in combat too")
+  w.peace()
+  w.env.PTM_DB.myGroupMark = false; w.ns.Changed(); w.tick()
+  eq(mark:IsShown(), false, "off again")
+  clean(w)
+end)
 feature("FIX-1", "hunters' hawk timers under the player frame (on by default), back when off; never in combat", function()
   local function Fake(parent, ...)
     local f = { parent = parent, points = { { n = select("#", ...), ... } }, hooks = {} }

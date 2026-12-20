@@ -3,7 +3,7 @@
 -- main window stays as it is; once one has proven itself it moves into the main window (or is dropped).
 local _, ns = ...
 
-local W, H = 320, 480
+local W, H = 320, 536
 local lab = CreateFrame("Frame", "PTMLab", UIParent, "BasicFrameTemplateWithInset")
 lab:SetSize(W, H)
 lab:SetPoint("CENTER", 0, 160)
@@ -96,6 +96,21 @@ fitNote:SetPoint("TOPLEFT", 14, -248)
 fitNote:SetWidth(W - 28)
 fitNote:SetJustifyH("LEFT")
 fitNote:SetText("Not in a raid: the background ends at the last member, so you see someone join. In a raid: the full group.")
+local mine = CreateFrame("CheckButton", nil, lab, "UICheckButtonTemplate")
+mine:SetSize(24, 24)
+mine:SetPoint("TOPLEFT", 10, -278)
+local mineText = lab:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+mineText:SetPoint("LEFT", mine, "RIGHT", 2, 1)
+mineText:SetText("Mark my group")
+local mineNote = lab:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+mineNote:SetPoint("TOPLEFT", 14, -304)
+mineNote:SetWidth(W - 28)
+mineNote:SetJustifyH("LEFT")
+mineNote:SetText("Raid frames: a small white arrow over the group you're in.")
+mine:SetScript("OnClick", function(self)
+  PTM_DB.myGroupMark = self:GetChecked() and true or false
+  ns.Changed()
+end)
 fit:SetScript("OnClick", function(self)
   if InCombatLockdown() then self:SetChecked(ns.core.FitParty()); return print("PTM: leave combat first.") end
   PTM_DB.fitParty = self:GetChecked() and true or false
@@ -155,15 +170,15 @@ local function Fix(y, key, label, note, xKey, yKey, has, missing)
     end
   end
 end
-Fix(-278, "hawkFix", "Fix hunter hawk frame",
+Fix(-334, "hawkFix", "Fix hunter hawk frame",
   "Hawk timers gone after moving the pet frame in Edit Mode: shows them under your player frame.",
   "hawkX", "hawkY", function() return ns.core.IsHunter() and (ns.frames.GameFixFrames()) end,
   ns.core.IsHunter() and "Not on this client (no TotemFrame)." or "Hunters only. On by default for hunters.")
-Fix(-356, "moveHappiness", "Move pet happiness icon",
+Fix(-412, "moveHappiness", "Move pet happiness icon",
   "The pet's happiness face above the pet frame, so the pet frame can stay clear of target debuffs.",
   "happyX", "happyY", function() return select(2, ns.frames.GameFixFrames()) end, "Not on this client (no PetFrameHappiness).")
 lab:SetScript("OnShow", function()
-  me:SetChecked(ns.core.MeFirst()); rev:SetChecked(ns.core.Reverse()); keys:SetChecked(ns.core.MacroKeys()); fit:SetChecked(ns.core.FitParty())
+  me:SetChecked(ns.core.MeFirst()); rev:SetChecked(ns.core.Reverse()); keys:SetChecked(ns.core.MacroKeys()); fit:SetChecked(ns.core.FitParty()); mine:SetChecked(ns.core.MyGroupMark())
   for _, f in ipairs(fixes) do f() end
 end)
 local warn = lab:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall") -- yellow: these are experiments

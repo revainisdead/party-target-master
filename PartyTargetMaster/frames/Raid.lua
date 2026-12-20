@@ -174,6 +174,13 @@ do
   local gArea = CreateFrame("Frame", nil, raid)
   local gPointer = ns.styles.NewMarker(raid)
   gPointer:SetFrameLevel(raid:GetFrameLevel() + 20)
+  -- Lab: your group's mark: a small white arrow over the group you're in (myArea is that group's shape)
+  local myArea = CreateFrame("Frame", nil, raid)
+  local myMark = ns.styles.NewMarker(raid)
+  myMark:SetFrameLevel(raid:GetFrameLevel() + 21)
+  myMark:Hide()
+  local MY_COLOR = { 1, 1, 1 }
+  ns.frames.myGroupMark = myMark
 
   -- GROUPS PER ROW, at most what fits on the screen at this size (the rest wraps to the next row)
   function ns.frames.FitPerRow(per, cellW, scale, screenW)
@@ -441,6 +448,27 @@ do
       gPointer:Hide()
     end
     raidMark:Show()
+    -- Lab: your group's mark. TEST RAID: the group with "Me" in it (your name)
+    local myG = S.myGroup
+    if S.testing then
+      myG = nil
+      local me = UnitName("player")
+      for gg = 1, 8 do
+        for _, e in pairs(names[gg] or {}) do if type(e) == "table" and e[1] == me then myG = gg end end
+      end
+    end
+    local tri
+    for _, st in ipairs(ns.styles.list) do if st.key == "triangle" then tri = st end end
+    if ns.core.MyGroupMark() and myG and myG <= (S.raidN or 8) and tri then
+      local ml, mr, mt, mb = GroupRect(myG)
+      myArea:ClearAllPoints()
+      myArea:SetPoint("TOPLEFT", raid, "TOPLEFT", ml, mt)
+      myArea:SetSize(mr - ml, mt - mb)
+      ns.styles.Shape(myMark, tri, 10, MY_COLOR, "above", myArea)
+      myMark:Show()
+    else
+      myMark:Hide()
+    end
   end
 end
 

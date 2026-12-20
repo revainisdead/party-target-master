@@ -44,6 +44,8 @@ local DEFAULTS = {
   macroKeys = false,
   -- Lab: not in a raid, the group's background ends at the last member (you see someone join); a raid: the full group
   fitParty = false,
+  -- Lab: a small white arrow over the raid group you're in
+  myGroupMark = false,
   -- hunter frames (frames/GameFixes.lua). Hawk timers back on screen: on for every hunter, release builds too (the
   -- game hides them after the pet frame is moved in Edit Mode); TotemFrame under the player frame, offset from its
   -- bottom-left. Lab: the pet happiness icon above the pet frame (offset from its top-left)
@@ -116,6 +118,8 @@ function ns.core.Reverse() return Flag("reverseOrder") end
 function ns.core.MacroKeys() return Flag("macroKeys") end
 -- Lab: "Fit party background"
 function ns.core.FitParty() return Flag("fitParty") end
+-- Lab: "Mark my group"
+function ns.core.MyGroupMark() return Flag("myGroupMark") end
 -- How many member rows the group's background covers: nil = all 5 (a raid, TEST RAID, or the switch off),
 -- else the people in your party, 1 (just you) to 4. Plain logic (unit tested).
 function ns.core.BgRows(on, inRaid, testing, members)
