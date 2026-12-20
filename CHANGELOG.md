@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Offline members: the whole bar turns dark gray, with just a hint of their class color, next to the "offline" label.
 - Priority role is now two switches, Tank badge and Healer badge, so you can show just one. Pets is back next to Low health glow, and the badges share the last line. Your old setting carries over to both.
 - In the Lab: Fit party background. Not in a raid, the background ends at the last member (just you: one row), so you see someone join; pets move up under them. In a raid: the full group, as before.
 - The description's Top features list Grid2 support and the dispel and threat indicators.

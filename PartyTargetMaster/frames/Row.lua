@@ -24,6 +24,7 @@ ns.AuraVisible = AuraVisible
 local LOW_PCT, LOW_STRETCH = 0.25, 100
 -- Health bars blend the class color 40% toward white. Druid orange and warrior brown wash out
 -- to peach / beige that way, so they get (almost) their true color.
+local OFFLINE_TINT = 0.18 -- offline: this much of the class color in the bar's dark gray
 local LIGHTEN = { DRUID = 0.1, WARRIOR = 0, PALADIN = 0.15, SHAMAN = 0.05 } -- paladin: pinker, apart from priest white
 -- class colors we set ourselves: shaman a deep blue, well apart from mage's light cyan
 local CLASS_COLOR = { SHAMAN = { r = 0, g = 0.44, b = 0.87 } }
@@ -326,7 +327,7 @@ local RANGE_FADE = 0.45 -- out of range: the row's parts at 45%
 function Row:UpdateRange()
   local v = true
   if self.fakeFar ~= nil then v = not self.fakeFar
-  elseif self.offline then v = false -- offline looks like out of range, with "offline" where the health number goes
+  elseif self.offline then v = false -- offline: faded like out of range, but the bar is its own dark gray (Draw)
   elseif self.curUnit and self.bar:IsShown() then v = ns.frames.InRange(self.curUnit) end
   local c = ns.COLOR_SLOTS.range
   -- nothing changed since last time (the usual case, 5 times a second): no work
@@ -339,6 +340,14 @@ function Row:UpdateRange()
     self.rangeParts = parts
   end
   self.rangeShade:SetColorTexture(c[1], c[2], c[3], 1)
+  if self.offline then -- the whole bar dark gray with a hint of the class color (Draw), no range gray over it
+    for _, f in pairs(parts) do f:SetAlpha(1) end
+    self.rangeShade:Hide()
+    self.name:SetAlpha(1)
+    self.name:SetTextColor(0.6, 0.6, 0.6, 1)
+    self.rangeV = nil -- coming back online redraws the range look
+    return
+  end
   if Plain(v) then
     local a = v and 1 or RANGE_FADE
     for _, f in pairs(parts) do f:SetAlpha(a) end
@@ -891,9 +900,15 @@ function Row:Draw(unit, fake, pickSel, seed)
       self.low:SetValue(max * LOW_PCT)
     end)
     self.low:SetShown(lowOn and true or false)
-    local w = LIGHTEN[class] or 0.4 -- class color blended toward white: soft, modern look
-    self.bar:SetStatusBarColor(c.r + (1 - c.r) * w, c.g + (1 - c.g) * w, c.b + (1 - c.b) * w)
-    self.name:SetTextColor(1, 1, 1) -- white, with a dark shadow so it reads on bright bars and CC icons
+    if self.offline then -- offline: the whole bar, dark gray with a hint of their class color
+      self.bar:SetValue(max)
+      self.bar:SetStatusBarColor(0.2 + c.r * OFFLINE_TINT, 0.2 + c.g * OFFLINE_TINT, 0.2 + c.b * OFFLINE_TINT)
+      self.name:SetTextColor(0.6, 0.6, 0.6)
+    else
+      local w = LIGHTEN[class] or 0.4 -- class color blended toward white: soft, modern look
+      self.bar:SetStatusBarColor(c.r + (1 - c.r) * w, c.g + (1 - c.g) * w, c.b + (1 - c.b) * w)
+      self.name:SetTextColor(1, 1, 1) -- white, with a dark shadow so it reads on bright bars and CC icons
+    end
     if Plain(name) then name = name:gsub("%-.*", "") end -- drop "-Realm"
     self:FitName(name)
     local tc = threat or OFF
