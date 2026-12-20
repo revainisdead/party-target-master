@@ -665,7 +665,7 @@ end
 
 -- Healers' mana, redrawn every tick like the heal forecast (may be hidden: passed straight to the bar)
 function Row:UpdatePower()
-  if not (self.manaOn and self.bar:IsShown()) then self.mana:Hide(); return end
+  if not (self.manaOn and self.bar:IsShown()) or self.offline then self.mana:Hide(); return end -- offline: no mana
   local ok = true
   if self.fakeMana then
     self.mana:SetMinMaxValues(0, 100)
@@ -897,7 +897,7 @@ function Row:Draw(unit, fake, pickSel, seed)
       end
     end)
     self.offline = Offline(unit, fake, self.isPet)
-    if self.offline then self.hpText:SetText(GridMode() and "off" or "offline"); hpOn = true end
+    if self.offline then self.hpText:SetText(GridMode() and "off" or "offline"); hpOn = true; self.mana:Hide() end
     self.hpText:SetShown(hpOn and true or false)
     local dead = not fake and UnitIsDeadOrGhost(unit)
     if not Plain(dead) then dead = false end

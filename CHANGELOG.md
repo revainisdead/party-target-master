@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Offline healers: no mana strip.
 - In the Lab: Mark my group. Your role's icon (tank, healer or damage), in red, over the raid group you're in.
 - Offline members: the whole bar turns dark gray, with just a hint of their class color, next to the "offline" label.
 - Priority role is now two switches, Tank badge and Healer badge, so you can show just one. Pets is back next to Low health glow, and the badges share the last line. Your old setting carries over to both.

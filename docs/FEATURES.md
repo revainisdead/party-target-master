@@ -69,7 +69,7 @@ Each part has an on / off switch.
 - **MEMBER-6** Threat on the mob: gray, yellow (50%), orange (75%), red (100%).
 - **MEMBER-7** Tank badge and Healer badge: the tank shield and the healer cross before the name, each on its own switch (on by default). Healers' mana.
 - **MEMBER-8** A low-health glow under 25%. Not for the dead or offline.
-- **MEMBER-9** Out of range: gray and faded. Offline: the whole bar dark gray (a hint of their class color), and it says "offline".
+- **MEMBER-9** Out of range: gray and faded. Offline: the whole bar dark gray (a hint of their class color), and it says "offline". No mana strip.
 - **MEMBER-10** Pets under their group, also when summoned mid-fight.
 
 ## Settings

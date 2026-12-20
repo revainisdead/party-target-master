@@ -477,6 +477,7 @@ feature("MEMBER-9", "out of range: gray and faded; offline: the whole bar dark g
   local c = row.bar.color
   ok(math.max(c[1], c[2], c[3]) < 0.4, "dark"); ok(math.max(c[1], c[2], c[3]) - math.min(c[1], c[2], c[3]) < 0.2, "gray, a hint of the class")
   eq(row.rangeShade:IsShown(), false, "no range gray over it")
+  eq(Look({ role = "HEALER", mana = 50, offline = true }).mana:IsShown(), false, "no mana while offline")
 end)
 feature("MEMBER-10", "pets under their group, when Pets is on", function()
   local w = PetRaid("raid")
