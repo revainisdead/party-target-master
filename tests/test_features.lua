@@ -677,6 +677,31 @@ H.test("under each macro's icon: its key, no key, or not on a bar; off by defaul
   eq((w.ns.settings.macroTiles[1].key:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), "S-1", "the squares too")
   clean(w)
 end)
+H.group("Lab: fit party background (in the pretend game)")
+H.test("not in a raid: the background ends at the last member, pets under them; a raid: the full group", function()
+  local function Bottom(w) -- where the box's background ends: "box" or "row N"
+    for _, p in ipairs(w.ns.bg.points) do
+      if p[1] == "BOTTOM" then
+        if p[2] == w.ns.box then return "box" end
+        for i, r in ipairs(w.ns.rows) do if p[2] == r.slot then return "row " .. i end end
+      end
+    end
+  end
+  local w = World.New({ db = { fitParty = true, parts = { pets = true } } })
+  w.ns.Changed(); w.tick()
+  eq(Bottom(w), "row 1", "just you: one row")
+  w.setPet("Me", "Wolf")
+  eq(w.ns.petRows[1].slot.points[1][2], w.ns.rows[1].slot, "your pet right under you")
+  w.join(1, { name = "P1" })
+  eq(Bottom(w), "row 2", "someone joins: two rows")
+  eq(w.ns.petRows[1].slot.points[1][2], w.ns.rows[2].slot, "the pet under the last member")
+  w.env.PTM_DB.fitParty = false; w.ns.Changed(); w.tick()
+  eq(Bottom(w), "box", "off: the full group")
+  local r = World.Raid({ 2, 5 }, { db = { fitParty = true } })
+  r.ns.Changed(); r.tick()
+  eq(Bottom(r), "box", "a raid: the full group, clean")
+  clean(w); clean(r)
+end)
 feature("FIX-1", "hunters' hawk timers under the player frame (on by default), back when off; never in combat", function()
   local function Fake(parent, ...)
     local f = { parent = parent, points = { { n = select("#", ...), ... } }, hooks = {} }

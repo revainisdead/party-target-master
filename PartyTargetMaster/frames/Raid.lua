@@ -200,16 +200,18 @@ do
     return 4 + (per - inRow + col) * step, my - row * (5 * (ch + 1) + PetRoom() + RAID_GAP)
   end
   -- Where a group's k-th pet goes: centered under its 5th member slot, packed top to bottom
+  -- Member rows a group's background covers: 5, or fewer in a party (Lab: fit party background; S.fitN)
+  local function Rows(g) return (g == 1 and S.fitN) or 5 end
   local function PetPos(g, k)
     local x, y = CellPos(g, 1)
     local pw, ph = PetSize()
-    return x + math.floor((CellW() - pw) / 2), y - 5 * (CellH() + 1) - PET_TOP - (k - 1) * (ph + 1)
+    return x + math.floor((CellW() - pw) / 2), y - Rows(g) * (CellH() + 1) - PET_TOP - (k - 1) * (ph + 1)
   end
 
   ns.raidPetHeaders = petHeaders
-  local function GroupRect(gg) -- left, right, top, bottom of a full 5-slot group (raid-local)
+  local function GroupRect(gg) -- left, right, top, bottom of a full 5-slot group, or fewer (Rows) (raid-local)
     local x, y = CellPos(gg, 1)
-    local _, y5 = CellPos(gg, 5)
+    local _, y5 = CellPos(gg, Rows(gg))
     return x, x + CellW(), y, y5 - CellH()
   end
   -- Background around groups 1 to the highest in use (right to left, maybe over several rows), and the

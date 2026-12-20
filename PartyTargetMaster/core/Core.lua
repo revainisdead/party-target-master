@@ -42,6 +42,8 @@ local DEFAULTS = {
   reverseOrder = false,
   -- Lab: show the key each target macro is on, under its icon
   macroKeys = false,
+  -- Lab: not in a raid, the group's background ends at the last member (you see someone join); a raid: the full group
+  fitParty = false,
   -- hunter frames (frames/GameFixes.lua). Hawk timers back on screen: on for every hunter, release builds too (the
   -- game hides them after the pet frame is moved in Edit Mode); TotemFrame under the player frame, offset from its
   -- bottom-left. Lab: the pet happiness icon above the pet frame (offset from its top-left)
@@ -112,6 +114,15 @@ function ns.core.MeFirst() return Flag("meFirst") end
 function ns.core.Reverse() return Flag("reverseOrder") end
 -- Lab: "Show macro keybinds": the key each target macro is on, under its icon
 function ns.core.MacroKeys() return Flag("macroKeys") end
+-- Lab: "Fit party background"
+function ns.core.FitParty() return Flag("fitParty") end
+-- How many member rows the group's background covers: nil = all 5 (a raid, TEST RAID, or the switch off),
+-- else the people in your party, 1 (just you) to 4. Plain logic (unit tested).
+function ns.core.BgRows(on, inRaid, testing, members)
+  if not on or inRaid or testing then return nil end
+  local n = math.max(1, math.min(5, tonumber(members) or 1))
+  return n < 5 and n or nil
+end
 -- Fix hunter hawk frames: hunters only, on by default, in every build (its switch is in the Lab for now)
 function ns.core.IsHunter() return select(2, UnitClass("player")) == "HUNTER" end
 function ns.core.HawkFix() return ns.core.IsHunter() and Flag("hawkFix") end

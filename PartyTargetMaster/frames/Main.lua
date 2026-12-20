@@ -6,7 +6,7 @@ local CellW, CellH = ns.CellW, ns.CellH
 local header, rows, cells, previewCells, TimerStyle, ShowBox = ns.header, ns.rows, ns.cells, ns.previewCells, ns.TimerStyle, ns.ShowBox
 local names, Check, DetectContainers, DropContainer = ns.names, ns.Check, ns.DetectContainers, ns.DropContainer
 local UpdateMarker, YouFirst, Plain, CcTimerStyle = ns.UpdateMarker, ns.YouFirst, ns.Plain, ns.CcTimerStyle
-local petRows, PetsOn, PetUnit = ns.petRows, ns.PetsOn, ns.PetUnit
+local petRows, PetsOn, PetUnit, bg = ns.petRows, ns.PetsOn, ns.PetUnit, ns.bg
 local function Pack() -- re-stack the pet rows (out of combat; in combat their show/hide does it)
   if not InCombatLockdown() then SecureHandlerExecute(cycle, [[ control:RunAttribute("pack") ]]) end
 end
@@ -96,6 +96,14 @@ local function Draw()
   if box:IsShown() ~= ShowBox() and not InCombatLockdown() then box:SetShown(ShowBox()) end
   local g = cycle:GetAttribute("group") or 1
   header:SetText((S.testing and "|cffff4040TEST|r " or "") .. "Group " .. g)
+  if bg.fitN ~= (S.fitN or 5) then -- Lab: fit party background (only a texture: fine in combat)
+    bg.fitN = S.fitN or 5
+    bg:ClearAllPoints()
+    bg:SetPoint("TOP", box, "TOP")
+    if S.fitN then bg:SetPoint("BOTTOM", rows[S.fitN].slot, "BOTTOM", 0, -3) else bg:SetPoint("BOTTOM", box, "BOTTOM") end
+    bg:SetPoint("LEFT", rows[1].slot, "LEFT", -2, 0)
+    bg:SetPoint("RIGHT", rows[1].slot, "RIGHT", 2, 0)
+  end
   for i, row in ipairs(rows) do
     local ok, e = pcall(row.Draw, row, buttons[i]:GetAttribute("unit"), S.testing and names[g] and names[g][i] or nil, S.pickedG == g and S.picked == i, i)
     if not ok then Report("box row " .. i .. ": " .. tostring(e)) end -- one failing row never stops the rest
@@ -304,6 +312,10 @@ local function RefreshInner()
   cycle:SetAttribute("scanOn", not S.testing and not ns.core.MeFirst())
   -- Lab: reverse target order (PTM1 = the group's bottom member; see FLIP in Secure.lua)
   cycle:SetAttribute("reverse", ns.core.Reverse() or nil)
+  -- Lab: fit party background: not in a raid, the background (and the pets under it) end at the last member
+  local fitN = ns.core.BgRows(ns.core.FitParty(), IsInRaid(), S.testing, #units[1])
+  cycle:SetAttribute("fitN", fitN)
+  if fitN ~= S.fitN then S.fitN = fitN; if ns.LayoutRaid then ns.LayoutRaid() end end
   -- how AIM sees yourself as a target ("none" = it can tell you from the others; see Secure.lua)
   cycle:SetAttribute("selfAim", IsInRaid() and SecureCmdOptionParse("[@player,party] mine; [@player,raid] other; none") or nil)
   for g = 1, 8 do

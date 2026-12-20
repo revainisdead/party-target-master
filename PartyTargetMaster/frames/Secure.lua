@@ -302,12 +302,12 @@ SecureHandlerWrapScript(switch, "OnClick", cycle, [[
   end
 ]])
 
--- PACK: stack the shown pet rows under member 5, in member order, no gaps, and point PTM6-10 at
+-- PACK: stack the shown pet rows under member 5 (Lab, fit party background: the last member), in member order, no gaps, and point PTM6-10 at
 -- them in that order. Secure, so it runs in combat: on every group switch and whenever a pet row
 -- shows or hides (a pet summoned or dying mid-fight; see Box.lua).
 cycle:SetAttribute("pack", [[
   local h = self:GetAttribute("rowH") or 20
-  local anchor = self:GetFrameRef("r5")
+  local anchor = self:GetFrameRef("r" .. (self:GetAttribute("fitN") or 5)) -- Lab: fit party background
   local k = 0
   for i = 1, 5 do
     local p = self:GetFrameRef("p" .. i)

@@ -193,7 +193,7 @@ H.test("DEFAULTS: every setting's starting value, in one table", function()
   local want = { up = "`", down = "SHIFT-`", keysOn = true, show = "raid", preset = "healer", scale = 1.5, width = 0,
     raidPerRow = 8, blizzHide = "both", hpStyle = "pct", maxHots = 3, timerStyle = "numbers", ccTimer = "swipe",
     look = "party", groupSide = "bottom", targetSide = "right", pointerMark = "box",
-    targetStyle = "bracket_glow", hotStyle = "solid", castStyle = "stripes", iconSet = "party", minimapAngle = 115, meFirst = false, reverseOrder = false, macroKeys = false,
+    targetStyle = "bracket_glow", hotStyle = "solid", castStyle = "stripes", iconSet = "party", minimapAngle = 115, meFirst = false, reverseOrder = false, macroKeys = false, fitParty = false,
     hawkFix = true, hawkX = 20, hawkY = -10, moveHappiness = false, happyX = 0, happyY = 4 }
   for k, v in pairs(want) do H.eq(D[k], v, k) end
   for k in pairs(D) do H.ok(want[k] ~= nil or k == "posFromCenter", "pinned: " .. k) end
@@ -241,6 +241,14 @@ H.test("first dispel kinds per class (what each class can remove; everything if 
 end)
 
 H.group("core: per character settings")
+H.test("fit party background: how many rows the background covers", function()
+  local B = H.Load(nil).core.BgRows
+  H.eq(B(false, false, false, 2), nil, "off: all 5")
+  H.eq(B(true, true, false, 2), nil, "a raid: all 5")
+  H.eq(B(true, false, true, 2), nil, "TEST RAID: all 5")
+  H.eq(B(true, false, false, 0), 1, "just you"); H.eq(B(true, false, false, 1), 1)
+  H.eq(B(true, false, false, 3), 3); H.eq(B(true, false, false, 5), nil, "a full party: all 5")
+end)
 H.test("CharSetup: per-character keys go to the character's table; the rest stays in PTM_DB", function()
   local ns = H.Load({})
   local db, char = { up = "F", parts = { hots = true }, scale = 2 }, {}

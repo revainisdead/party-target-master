@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- In the Lab: Fit party background. Not in a raid, the background ends at the last member (just you: one row), so you see someone join; pets move up under them. In a raid: the full group, as before.
 - The description's Top features list Grid2 support and the dispel and threat indicators.
 
 ## [1.0.5] - 2026-12-19
