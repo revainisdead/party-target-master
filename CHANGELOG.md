@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The description's Top features list Grid2 support and the dispel and threat indicators.
+
 ## [1.0.5] - 2026-12-19
 
 - The Lab is open to everyone: experimental settings to try, in their own window (the Lab button at the top of the settings window). Found a bug? Report it on GitHub or CurseForge.

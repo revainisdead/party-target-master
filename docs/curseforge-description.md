@@ -11,6 +11,8 @@
 - **See tank and healer roles** right on the raid frames: the tank shield, the healer cross, the healers' mana.
 - **Mix and match:** customize your target arrow, how you target, and the colors.
 - **Fix Hunter Hawk Frames:** moved your pet frame in Edit Mode and your hawk timers vanished? A game bug: they're back, under your player frame.
+- **Works with Grid2:** keep your Grid2 frames as they are; a gold box shows which group you're on, right on top of them.
+- **Clear dispel and threat indicators:** a dispel box for the kinds *you* can cure, and threat on the mob, from safe to "it's on them".
 
 Party Target Master turns any raid back into the 5-player party you already know how to heal, with raid frames that show health, incoming heals, HoTs, dispels and range at a glance.
 
