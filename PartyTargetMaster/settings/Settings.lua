@@ -542,11 +542,26 @@ do
       pair[r] = t
       targetSec.look[#targetSec.look + 1] = t
     end
-    for r, t in ipairs(pair) do -- hovering either half lights the whole column
-      local other = pair[3 - r]
-      t:HookScript("OnEnter", function() other:LockHighlight() end)
-      t:HookScript("OnLeave", function() other:UnlockHighlight() end)
-    end
+    -- the mouse sees the column as ONE button over both halves: one highlight, one tooltip, one click
+    local col = CreateFrame("Button", nil, targetSec)
+    col:SetPoint("TOPLEFT", pair[1], "TOPLEFT")
+    col:SetPoint("BOTTOMRIGHT", pair[2], "BOTTOMRIGHT")
+    col:SetFrameLevel(pair[1]:GetFrameLevel() + 5)
+    col:SetMotionScriptsWhileDisabled(true) -- grayed out: the tooltip still explains it
+    local hl = col:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints()
+    hl:SetColorTexture(1, 1, 1, 0.08)
+    for _, t in ipairs(pair) do t:EnableMouse(false) end
+    col:SetScript("OnClick", function() PTM_DB.look = LOOK[c]; ns.Changed() end)
+    col:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_TOP")
+      GameTooltip:SetText(TITLE[c])
+      GameTooltip:AddLine(top[2], 1, 1, 1, true)
+      if pair[1].why then GameTooltip:AddLine(pair[1].why, 1, 0.67, 0.2, true) end -- why it's grayed out
+      GameTooltip:Show()
+    end)
+    col:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    pair[1].colButton = col
   end
   -- both halves of a column share one tooltip: it describes the whole choice
   local TIP = {
@@ -1318,6 +1333,7 @@ UpdateUI = function()
     for _, t in ipairs(targetSec.look) do
       Paint(t, COLORS.target, not targetSec.off and t.col == col)
       SetOn(t, not targetSec.off, targetSec.off)
+      if t.colButton then t.colButton:SetEnabled(not targetSec.off) end
     end
     -- Side follows who has the pointer: LEFT / RIGHT on the member, TOP / BOTTOM on the party
     local party = col == 1

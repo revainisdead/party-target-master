@@ -355,6 +355,8 @@ feature("SHOW-2", "Raid: the pointer marks your group, the gold box your target 
   w.click(t[2]); eq(w.env.PTM_DB.look, "party", "column 1, either half")
   w.click(t[3]); eq(w.env.PTM_DB.look, "current", "column 2")
   w.click(t[5]); eq(w.env.PTM_DB.look, "boxes", "column 3, either half")
+  w.click(t[1].colButton); eq(w.env.PTM_DB.look, "party", "the mouse clicks the whole column")
+  eq(t[1].mouse, false, "the halves leave the mouse to the column")
   clean(w)
 end)
 feature("SHOW-3", "Grid2: a gold box or arrow on the selected group, right on Grid2's own frames", function()
