@@ -31,7 +31,8 @@ local CLASS_COLOR = { SHAMAN = { r = 0, g = 0.44, b = 0.87 } }
 local LOW_OUT = 3 -- low health glow: how far it reaches above and below the bar (the gap between rows)
 local CC_H = 7 -- crowd control strip: lower half of the bar; the name moves up into the top half while it shows
 local CC_SQ = 13 -- GRID: crowd control is a square icon in the bottom-right corner
-local NAME_UP = 4 -- how far the name moves up while crowd-controlled
+local NAME_UP = 5 -- how far the name moves up while crowd-controlled (clear of the raised CC strip)
+local CC_UP, CC_UP_GRID = 3, 2 -- the crowd control icon sits this far up from the bar's bottom (GRID: from its corner spot)
 local MANA_H = 2 -- healers' mana: a thin strip over the bottom of the health bar
 local ROLE_W = 11 -- room the role icon (tank shield, healer cross) takes before the name
 
@@ -447,7 +448,7 @@ function Row:Layout()
       self.dispel:SetSize(6, 6)
       self.dispel:SetPoint("TOPRIGHT", self.bar, "TOPRIGHT", -1, -1)
       self.ccW = CC_SQ
-      self.ccFrame:SetPoint("BOTTOMRIGHT", self.bar, "BOTTOMRIGHT", -1, 3)
+      self.ccFrame:SetPoint("BOTTOMRIGHT", self.bar, "BOTTOMRIGHT", -1, 3 + CC_UP_GRID)
     else
       local bw = cellW() + 4
       w, h = bw - 8 - (thr and 6 or 0) - (dot and DOT_ROOM or 0), cellH() - 4 -- taller with crowd control on
@@ -463,7 +464,7 @@ function Row:Layout()
       -- whole-bar strip stretched the icon into a thin zoomed sliver (TANK preset)
       local nameEnd = 3 + NAME_W + Extra() + 1
       self.ccW = math.min(nameEnd, w)
-      self.ccFrame:SetPoint("BOTTOMLEFT", self.bar, "BOTTOMLEFT", 0, 0)
+      self.ccFrame:SetPoint("BOTTOMLEFT", self.bar, "BOTTOMLEFT", 0, CC_UP) -- a few pixels up, clear of the mana strip
     end
     self.bar:SetSize(w, h)
     self.markerH = math.min(cellH(), 28)
