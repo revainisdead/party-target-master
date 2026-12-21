@@ -114,6 +114,7 @@ function Row.New(slot)
   row.ccNum:SetPoint("CENTER", row.ccNumBg, "CENTER", 1, 0)
   row.ccNum:Hide()
   row.cc:Hide()
+  row.ccBorder = nil -- the thin black frame around the drawn icon (made on first use: Row:Draw)
   row.cc.cd = CreateFrame("Cooldown", nil, cc, "CooldownFrameTemplate")
   row.cc.cd:SetAllPoints(row.cc)
   row.cc.cd:SetDrawEdge(false)
@@ -777,6 +778,22 @@ local function Offline(unit, fake, isPet)
 end
 ns.frames.Offline = Offline
 ns.frames.Role = Role -- a member's role (tank / healer / damage), nil when unknown
+-- A very thin black frame around a picture (the crowd control icon): four 1px lines on parent, just inside
+-- what they frame, so the strip's clipping never cuts them. Returns the lines (show / hide them as one).
+function ns.frames.ThinBorder(parent, anchor)
+  local lines = {}
+  for k = 1, 4 do
+    local e = parent:CreateTexture(nil, "OVERLAY", nil, 7)
+    e:SetColorTexture(0, 0, 0, 1)
+    if e.SetSnapToPixelGrid then e:SetSnapToPixelGrid(false); e:SetTexelSnappingBias(0) end -- 1px lines stay at odd scales
+    lines[k] = e
+  end
+  lines[1]:SetPoint("TOPLEFT", anchor); lines[1]:SetPoint("TOPRIGHT", anchor); lines[1]:SetHeight(1)
+  lines[2]:SetPoint("BOTTOMLEFT", anchor); lines[2]:SetPoint("BOTTOMRIGHT", anchor); lines[2]:SetHeight(1)
+  lines[3]:SetPoint("TOPLEFT", anchor); lines[3]:SetPoint("BOTTOMLEFT", anchor); lines[3]:SetWidth(1)
+  lines[4]:SetPoint("TOPRIGHT", anchor); lines[4]:SetPoint("BOTTOMRIGHT", anchor); lines[4]:SetWidth(1)
+  return lines
+end
 -- Draw one self (box self, raid cell or TEST preview cell). unit: a real unit or nil.
 -- fake: a TEST entry {name, CLASS, hp%, icons, dispel, threat%} or nil. seed varies test timers.
 function Row:Draw(unit, fake, pickSel, seed)
@@ -927,6 +944,8 @@ function Row:Draw(unit, fake, pickSel, seed)
   -- drawn crowd control (containers draw their own); the swipe is set in ns.Timers
   local ccOn = shown and ccOnSet and cc ~= nil and pcall(self.cc.SetTexture, self.cc, cc[1])
   self.cc:SetShown(ccOn and true or false)
+  if ccOn and not self.ccBorder then self.ccBorder = ns.frames.ThinBorder(self.ccFrame, self.cc) end
+  for _, e in ipairs(self.ccBorder or {}) do e:SetShown(ccOn and true or false) end -- the icon's thin black frame
   self.cc.exp, self.cc.dur = ccOn and cc[2] or nil, ccOn and cc[3] or nil
   if not ccOn then self.cc.cd:Hide(); self.ccNum:Hide() end
   self.ccNumBg:SetShown(ccOn and CcTimerStyle() == "numbers" or false)

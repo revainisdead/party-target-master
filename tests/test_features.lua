@@ -436,8 +436,10 @@ feature("MEMBER-5", "crowd control", function()
   local sheep = { auras = { { name = "Polymorph", harmful = true, kind = "Magic" } } }
   local row = Look(sheep)
   ok(row.cc:IsShown()); eq(row.cc.texture, "Polymorph")
+  ok(row.ccBorder and row.ccBorder[1]:IsShown(), "a thin black frame around it"); eq(row.ccBorder[1].color[1], 0)
   eq(Look({ auras = { { name = "Sunder", harmful = true } } }).cc:IsShown(), false, "other debuffs don't show")
-  eq(Look(sheep, { cc = false }).cc:IsShown(), false, "off")
+  local off = Look(sheep, { cc = false })
+  eq(off.cc:IsShown(), false, "off"); eq(off.ccBorder and off.ccBorder[1]:IsShown() or false, false, "and no frame")
 end)
 feature("MEMBER-6", "threat on the mob, in steps", function()
   for pct, c in pairs({ [20] = "low", [60] = "low", [80] = "orange", [110] = "red" }) do

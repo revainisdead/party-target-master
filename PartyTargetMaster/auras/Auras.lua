@@ -243,6 +243,7 @@ local function InitCC(b, w, h, coord, numbers, numW, square) -- square: GRID cor
   b.icon:SetAlpha(square and 1 or 0.65)
   b.icon:SetTexCoord(unpack(coord))
   b:SetIcon(b.icon)
+  b.border = b.border or ns.frames.ThinBorder(b, b.icon) -- a thin black frame; shows and hides with the icon
   b.numBg = b.numBg or b:CreateTexture(nil, "BACKGROUND")
   b.numBg:ClearAllPoints()
   if square then

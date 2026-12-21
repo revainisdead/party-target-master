@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Crowd control: the icon gets a very thin black frame, so it stands apart from the health bar.
 - Threat strip: no more yellow. Gray under 75%, orange at 75-99%, red at 100%.
 - TARGET ARROW: a third column, DOUBLE BOX: the group you're on and your target each get a gold box, no pointer (the group's box stands a little further out so the two never run together). Each column is one joined tile (Party and Member together), so it reads as one choice, with one tooltip for the whole column. Also in the Arrow Designer: Pointer on NONE.
 - Offline healers: no mana strip.
