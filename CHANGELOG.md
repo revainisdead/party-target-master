@@ -2,9 +2,8 @@
 
 ## [Unreleased]
 
-- Threat strip: no more yellow. Gray under 75%, orange at 75-99%, red at 100%. The "one pointer at a time" tooltip line is red now.
-- TARGET ARROW: while one row has the pointer, the other row's POINTER tooltip says picking it moves the pointer there (one pointer at a time).
-- TARGET ARROW: a third column, DOUBLE BOX: the group you're on and your target each get a gold box, no pointer (the group's box stands a little further out so the two never run together). Each column is one joined tile (Party and Member together), so it reads as one choice. Also in the Arrow Designer: Pointer on NONE.
+- Threat strip: no more yellow. Gray under 75%, orange at 75-99%, red at 100%.
+- TARGET ARROW: a third column, DOUBLE BOX: the group you're on and your target each get a gold box, no pointer (the group's box stands a little further out so the two never run together). Each column is one joined tile (Party and Member together), so it reads as one choice, with one tooltip for the whole column. Also in the Arrow Designer: Pointer on NONE.
 - Offline healers: no mana strip.
 - In the Lab: Mark my group. Your role's icon (tank, healer or damage), in red, over the raid group you're in.
 - Offline members: the whole bar turns dark gray, with just a hint of their class color, next to the "offline" label.

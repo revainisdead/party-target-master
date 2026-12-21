@@ -206,7 +206,7 @@ local function Tile(parent, w, h, label, art, tip)
     local text = self.tipText or tip -- tipText: a tile whose meaning changes (TARGET ARROW > Side)
     if not text then return end
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(self.label:GetText())
+    GameTooltip:SetText(self.tipTitle or self.label:GetText()) -- tipTitle: a tile that's part of a bigger choice
     GameTooltip:AddLine(text, 1, 1, 1, true)
     if self.why then GameTooltip:AddLine(self.why, 1, 0.67, 0.2, true) end -- why it's grayed out
     GameTooltip:Show()
@@ -527,6 +527,7 @@ do
   end
   Label("Party", 1); Label("Member", 2); Label("Side", 3)
   local LOOK = { "party", "current", "boxes" }
+  local TITLE = { "Party POINTER, Member BOX", "Party BOX, Member POINTER", "DOUBLE BOX" }
   targetSec.look = {}
   -- one column = one choice: its Party tile and Member tile touch, with no line between them, and light up together
   local function Look(c, top, bottom)
@@ -536,7 +537,7 @@ do
       local t = Tile(targetSec, tw, 23, d[1], nil, d[2])
       t:SetPoint("TOPLEFT", x, -22 - (r - 1) * 23)
       t.edges[r == 1 and 2 or 1]:Hide() -- the line where the two halves meet
-      t.col, t.row, t.what, t.baseTip = c, r, d[3], d[2]
+      t.col, t.row, t.what, t.tipTitle = c, r, d[3], TITLE[c]
       t:SetScript("OnClick", function() PTM_DB.look = LOOK[c]; ns.Changed() end)
       pair[r] = t
       targetSec.look[#targetSec.look + 1] = t
@@ -547,12 +548,15 @@ do
       t:HookScript("OnLeave", function() other:UnlockHighlight() end)
     end
   end
-  Look(1, { "POINTER", "The group you're on gets the Arrow Designer's pointer, above or below it (Side). RAID mode only. Your target gets the gold box.", "pointer" },
-    { "BOX", "Your target gets a gold box on its row's edge. The group gets the pointer.", "box" })
-  Look(2, { "BOX", "The group you're on gets a gold box. Your target gets the pointer.", "box" },
-    { "POINTER", "Your target gets the Arrow Designer's pointer beside its row. The group gets the gold box.", "pointer" })
-  Look(3, { "BOX", "DOUBLE BOX: the group you're on gets a gold box, and so does your target. No pointer.", "box" },
-    { "BOX", "DOUBLE BOX: your target gets a gold box on its row, and so does the group. No pointer.", "box" })
+  -- both halves of a column share one tooltip: it describes the whole choice
+  local TIP = {
+    "The Arrow Designer's pointer marks the group you're on (above or below it: Side; RAID mode only), and your target gets a gold box on its row.",
+    "A gold box around the group you're on, and the Arrow Designer's pointer beside your target's row (left or right: Side).",
+    "A gold box around the group you're on and another on your target's row. No pointer.",
+  }
+  Look(1, { "POINTER", TIP[1], "pointer" }, { "BOX", TIP[1], "box" })
+  Look(2, { "BOX", TIP[2], "box" }, { "POINTER", TIP[2], "pointer" })
+  Look(3, { "BOX", TIP[3], "box" }, { "BOX", TIP[3], "box" })
   ns.settings.targetLook = targetSec.look -- (the tests click these)
   -- Side: where the pointer sits. Member has it: LEFT / RIGHT of the row. Party has it: TOP / BOTTOM of the group.
   targetSec.side = {
@@ -567,10 +571,10 @@ do
     end)
   end
   HelpMark(targetSec, "Pointer or box", {
-    "One of the two gets the pointer (the Arrow Designer's style and color), the other a gold box. Or both get a gold box.",
+    "Each column is one choice for both rows: who gets the pointer (the Arrow Designer's style and color) and who a gold box.",
     { head = "Party POINTER, Member BOX" }, "Pointer under the group you're on; gold box on your target's row.",
     { head = "Party BOX, Member POINTER" }, "Gold box around the group; pointer beside your target's row.",
-    { head = "DOUBLE BOX" }, "Third column: a gold box around the group and one on your target's row. No pointer.",
+    { head = "DOUBLE BOX" }, "A gold box around the group and one on your target's row. No pointer.",
     "Side: where the pointer sits. On your target: LEFT or RIGHT of the row. On the party: TOP or BOTTOM of the group.",
   })
 end
@@ -1311,15 +1315,9 @@ UpdateUI = function()
   do -- TARGET ARROW: the lit column, and Side grayed while the member gets the box
     local look = ns.core.Look()
     local col = look == "party" and 1 or look == "boxes" and 3 or 2 -- 3: both BOX, no pointer
-    local partyWhat, memberWhat = look == "party" and "pointer" or "box", ns.core.MemberBox() and "box" or "pointer"
     for _, t in ipairs(targetSec.look) do
       Paint(t, COLORS.target, not targetSec.off and t.col == col)
       SetOn(t, not targetSec.off, targetSec.off)
-      -- the other row has the pointer: say this one moves it (one pointer at a time)
-      local other = t.row == 1 and memberWhat or partyWhat
-      t.tipText = (t.what == "pointer" and other == "pointer")
-        and t.baseTip .. "\n\n|cffff3030One pointer at a time: picking this moves it here from " .. (t.row == 1 and "Member" or "Party") .. ".|r"
-        or nil
     end
     -- Side follows who has the pointer: LEFT / RIGHT on the member, TOP / BOTTOM on the party
     local party = col == 1
