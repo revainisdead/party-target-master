@@ -75,12 +75,13 @@ function styles.NewMarker(parent)
   ring.glow:SetAllPoints()
   ring.body = CreateFrame("Frame", nil, ring)
   ring.body:SetAllPoints()
-  local breathe = ring.glow:CreateAnimationGroup()
-  breathe:SetLooping("BOUNCE")
-  ring.dim = breathe:CreateAnimation("Alpha")
-  ring.dim:SetFromAlpha(1); ring.dim:SetToAlpha(0.25); ring.dim:SetDuration(0.6); ring.dim:SetSmoothing("IN_OUT")
-  ring.breathe = breathe
-  ring:SetScript("OnShow", function() if ring.pulses then breathe:Play() end end)
+  -- the breathing glow ("(glow pulse)" styles): its alpha set from the clock on each frame, never an animation.
+  -- An alpha animation, stopped mid-breath, could leave a plain "(glow)" style stuck at that dimness.
+  ring.Breathe = function(self)
+    local low = self.pulseLow or 0.25
+    local k = 0.5 + 0.5 * math.cos(GetTime() * math.pi / 0.6) -- 1 > low > 1 every 1.2 s, eased at both ends
+    self.glow:SetAlpha(low + (1 - low) * k)
+  end
   ring:Hide()
   return ring
 end
@@ -167,11 +168,14 @@ function styles.Shape(ring, st, H, color, side, target)
     local ok, e = pcall(st.build, d)
     if not ok and ns.Report then ns.Report("target style " .. tostring(st.key) .. ": " .. tostring(e)) end
   end
-  ring.breathe:Stop()
-  ring.glow:SetAlpha(1)
   ring.pulses = st.pulses and true or false -- only "(glow pulse)" styles: their glow breathes
-  ring.dim:SetToAlpha(st.pulse or 0.25)
-  if ring:IsShown() and ring.pulses then ring.breathe:Play() end
+  ring.pulseLow = st.pulse or 0.25
+  if ring.pulses then
+    if not ring.breathing then ring.breathing = true; ring:SetScript("OnUpdate", ring.Breathe) end
+  else
+    if ring.breathing then ring.breathing = false; ring:SetScript("OnUpdate", nil) end
+    ring.glow:SetAlpha(1) -- a still glow: always full, whatever came before
+  end
 end
 
 -- TEST RAID: click a pointer on screen to open the Arrow Designer. Only then: in play a pointer never takes a click.

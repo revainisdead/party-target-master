@@ -1119,7 +1119,7 @@ local widthSl = StepSlider(boxSec, -54, "Width", #WIDTHS, "Narrowest = Small Gri
 -- right = what the rows show
 local COLUMNS = {
   { "intro", "keys", "show", "pointer", "box", "raid", "target", "blizz" },
-  { "detail", "timing", "dispel", "designer" },
+  { "designer", "detail", "timing", "dispel" }, -- the Arrow Designer first: the capstone feature
 }
 -- The window's scale: 1, or smaller when the screen is too short for it
 function ns.settings.FitScale(h, screenH)

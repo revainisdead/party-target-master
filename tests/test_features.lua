@@ -738,6 +738,21 @@ H.test("your role's icon, in red, over the group you're in; off by default; foll
   eq(mark:IsShown(), false, "off again")
   clean(w)
 end)
+H.group("arrow designer (in the pretend game)")
+H.test("a still glow is full brightness after a pulsing one (no leftover dimness)", function()
+  local w = World.Raid({ 5, 5 })
+  local st = w.ns.styles
+  local byKey = {}
+  for _, s in ipairs(st.list) do byKey[s.key] = s end
+  local ring = st.NewMarker(w.ns.raid)
+  local target = w.ns.raid
+  st.Shape(ring, byKey.arrow_pulse, 20, { 0, 1, 0 }, "left", target)
+  ok(ring.breathing, "pulse: breathing")
+  ring.glow:SetAlpha(0.4) -- mid-breath
+  st.Shape(ring, byKey.arrow_glow, 20, { 0, 1, 0 }, "left", target)
+  eq(ring.breathing, false, "glow: still"); eq(ring.glow:GetAlpha(), 1, "and full")
+  clean(w)
+end)
 H.group("options tiles (in the pretend game)")
 H.test("Health: % > number > off > %; off is gray but still clickable", function()
   local w = World.Raid({ 5, 5 })
