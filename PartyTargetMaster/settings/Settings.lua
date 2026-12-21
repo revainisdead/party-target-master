@@ -529,7 +529,7 @@ do
   -- r: 1 = Party, 2 = Member; what: "pointer" or "box"
   local function Look(label, tip, r, c, what)
     local t = Small(label, tip, r, c)
-    t.row, t.what = r, what
+    t.row, t.what, t.baseTip = r, what, tip
     t:SetScript("OnClick", function()
       local partyBox, memberBox = ns.core.Look() ~= "party", ns.core.MemberBox()
       if r == 1 then partyBox = what == "box" else memberBox = what == "box" end
@@ -1306,6 +1306,11 @@ UpdateUI = function()
     for _, t in ipairs(targetSec.look) do
       Paint(t, COLORS.target, not targetSec.off and t.what == (t.row == 1 and partyWhat or memberWhat))
       SetOn(t, not targetSec.off, targetSec.off)
+      -- the other row has the pointer: say this one moves it (one pointer at a time)
+      local other = t.row == 1 and memberWhat or partyWhat
+      t.tipText = (t.what == "pointer" and other == "pointer")
+        and t.baseTip .. "\n\n|cffffd100One pointer at a time: picking this moves it here from " .. (t.row == 1 and "Member" or "Party") .. ".|r"
+        or nil
     end
     -- Side follows who has the pointer: LEFT / RIGHT on the member, TOP / BOTTOM on the party
     local party = col == 1
