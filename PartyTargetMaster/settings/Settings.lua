@@ -1511,7 +1511,9 @@ function ns.SizeIndex()
 end
 function ns.WidthIndex()
   local idx = 2
-  for i, v in ipairs(WIDTHS) do if v == (PTM_DB.width or ns.core.DEFAULTS.width) then idx = i end end
+  local w = PTM_DB.width or ns.core.DEFAULTS.width
+  for i, v in ipairs(WIDTHS) do if v == w then idx = i end end
+  if type(w) == "number" and w > WIDTHS[#WIDTHS] then idx = #WIDTHS end -- 120 (no longer a step): the widest
   return idx
 end
 local function SetSize(i) PTM_DB.scale = SIZES[math.max(1, math.min(#SIZES, i))]; ns.Changed() end

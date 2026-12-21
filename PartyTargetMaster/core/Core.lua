@@ -185,10 +185,13 @@ local function GameLabel()
   return GAME_TESTED and ("|cff55ff55" .. name .. "|r") or ("|cffffbb33" .. name .. " (untested)|r")
 end
 local MINI_W = 126
-local WIDTHS = { "grid", 0, 30, 60, 90, 120 } -- "BOX WIDTH" steps: GRID cells, or extra pixels for the bar / names
+local WIDTHS = { "grid", 0, 30, 60, 90 } -- "BOX WIDTH" steps: GRID cells, or extra pixels for the bar / names (5, like SIZE)
 -- GRID: the smallest step. Each member is a near-square cell (Grid-style), every feature rearranged inside.
 local function GridMode() return (PTM_DB and PTM_DB.width or DEFAULTS.width) == "grid" end
-local function Extra() local w = PTM_DB and PTM_DB.width or DEFAULTS.width; return type(w) == "number" and w or 0 end
+local function Extra() -- a saved width past the widest step (120 was one) gets the widest
+  local w = PTM_DB and PTM_DB.width or DEFAULTS.width
+  return type(w) == "number" and math.max(0, math.min(w, WIDTHS[#WIDTHS])) or 0
+end
 local GRID_W, GRID_H = 56, 36
 local function CellW() return GridMode() and GRID_W or MINI_W - 4 + Extra() end -- one member's cell / row
 local function CellH() return GridMode() and GRID_H or (ns.CcOn and ns.CcOn() and 24 or 20) end -- crowd control on: a bit taller

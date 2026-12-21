@@ -87,7 +87,9 @@ H.test("size and width sliders: saved values -> stops", function()
   H.eq(H.Load({ scale = 2 }).SizeIndex(), 5)
   H.eq(H.Load({}).SizeIndex(), 4, "no saved size: 150%")
   H.eq(H.Load({ width = "grid" }).WidthIndex(), 1)
-  H.eq(H.Load({ width = 120 }).WidthIndex(), 6)
+  H.eq(H.Load({ width = 90 }).WidthIndex(), 5, "5 steps, like size")
+  local old = H.Load({ width = 120 }) -- the old widest step: now the widest there is
+  H.eq(old.WidthIndex(), 5); H.eq(old.CellW(), old.MINI_W - 4 + 90)
 end)
 
 H.group("layout: heal forecast styles")

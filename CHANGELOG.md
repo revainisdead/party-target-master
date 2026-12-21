@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- BOX WIDTH has 5 steps, like SIZE: the widest one (120) is gone. If you had it, you get the next widest.
 - Crowd control: the icon sits 2 pixels higher.
 - Crowd control: the icon gets a very thin black frame, so it stands apart from the health bar.
 - Threat strip: no more yellow. Gray under 75%, orange at 75-99%, red at 100%.
