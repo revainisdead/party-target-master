@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- OPTIONS: HoTs from goes mine > all > off (off turns HoTs off; another click brings them back). HoT timers and CC timer each get an off step too: no countdown.
+- OPTIONS: Max HoTs switches right away (it lagged like the timers did).
+- GROUPS PER ROW: shorter note under the numbers.
 - The Arrow Designer section is now at the top of the settings window's right column.
 - Arrow Designer: a "(glow)" style picked after a "(glow pulse)" one is full brightness again (it could stay stuck at the pulse's dimness).
 - BOX WIDTH: the narrowest step is called Small Grid (not to be mixed up with Grid2). In Small Grid, the health left sits in the middle of each square.

@@ -162,7 +162,8 @@ function ns.Timers()
     local cc = row.cc -- drawn crowd control: swipe or number (TEST: a loop of -exp seconds)
     if cc:IsShown() and cc.exp then
       local exp, dur = cc.exp, cc.dur
-      if CcTimerStyle() == "numbers" then
+      if CcTimerStyle() == "off" then cc.cd:Hide(); row.ccNum:Hide()
+      elseif CcTimerStyle() == "numbers" then
         cc.cd:Hide()
         local left = Check(function()
           if exp < 0 then return -exp - (now % -exp) end
@@ -194,6 +195,7 @@ function ns.Timers()
         end, nil)
       end
       local swipe = TimerStyle() == "swipe"
+      if TimerStyle() == "off" then left = nil end -- no countdown: both hidden below
       if swipe and left and left > 0 then
         tex.timer:Hide()
         local exp, dur = tex.exp, tex.dur
@@ -395,6 +397,13 @@ end
 ns.Refresh = Refresh
 -- HoT TIMERS / CC TIMER clicks: only what the countdowns change (the CC strip's room for the number:
 -- Row:Layout, no secure resizing), then the icons switch in place (Row:Retime). A full settings change lagged.
+-- Max HoTs: only how many icons the clip shows (the containers already hold the most there can be)
+function ns.frames.PlaceIcons()
+  for _, list in ipairs({ rows, petRows, cells, previewCells }) do
+    for _, row in pairs(list) do row:PlaceIcons() end
+  end
+  ns.Show()
+end
 function ns.frames.Retime()
   ns.Timed("retime (timer styles)", function()
     for _, list in ipairs({ rows, petRows, cells, previewCells }) do

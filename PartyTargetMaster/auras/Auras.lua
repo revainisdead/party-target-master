@@ -211,7 +211,11 @@ local function InitIcon(b, gold)
     b.timer:SetMaxLines(1)
   end
   -- countdown: numbers on the icon, or the default UI's clock swipe (dark, clearing clockwise)
-  if TimerStyle() == "swipe" then
+  if TimerStyle() == "off" then -- no countdown at all
+    if b.cd then b.cd:Hide(); b:ClearDurationCooldown() end
+    b:ClearDurationText()
+    b.timer:Hide()
+  elseif TimerStyle() == "swipe" then
     b.cd = b.cd or CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate")
     b.cd:SetAllPoints(b.icon)
     b.cd:SetDrawEdge(false)
@@ -231,7 +235,7 @@ end
 -- Crowd control: the spell's icon as a strip under the name, faded to 65%. CC TIMER: the clock
 -- swipe over it (clear, darkening as it runs out), or the icon a bit shorter with the seconds left
 -- in a small dark box at its left end. coord = icon crop for the strip shape.
-local function InitCC(b, w, h, coord, numbers, numW, square) -- square: GRID corner icon, number over it
+local function InitCC(b, w, h, coord, numbers, numW, square, off) -- square: GRID corner icon, number over it; off: no countdown
   if square then numW = 0 end
   b:SetSize(w, h)
   b:SetAlpha(1)
@@ -265,7 +269,11 @@ local function InitCC(b, w, h, coord, numbers, numW, square) -- square: GRID cor
   end
   b.timer:ClearAllPoints()
   b.timer:SetPoint("CENTER", b.numBg, "CENTER", 1, 0)
-  if numbers then
+  if off then
+    if b.cd then b.cd:Hide(); b:ClearDurationCooldown() end
+    b:ClearDurationText()
+    b.timer:Hide()
+  elseif numbers then
     if b.cd then b.cd:Hide(); b:ClearDurationCooldown() end
     b.timer:Show()
     b:SetDurationText(b.timer, TimerOptions())

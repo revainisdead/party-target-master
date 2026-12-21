@@ -402,10 +402,10 @@ local SWITCHES = {
 -- OPTIONS: the multi-choice settings (PRESETS holds only on/off switches). Click a tile to switch;
 -- grayed out while the part it belongs to is off.
 local TIMER_SWITCHES = {
-  { key = "hotsFrom", label = "HoTs from", c = { 0.35, 0.9, 0.45 }, tip = "Whose HoTs and shields show: only yours, or all healers'. Click to switch." },
+  { key = "hotsFrom", label = "HoTs from", c = { 0.35, 0.9, 0.45 }, tip = "Whose HoTs and shields show: only yours, all healers', or off (the HoTs switch). Click to switch: mine > all > off." },
   { key = "maxHots", label = "Max HoTs", c = { 0.35, 0.9, 0.45 }, tip = "How many HoT icons at most: 1 to 5. Click to count up." },
-  { key = "hotTimer", label = "HoT timers", c = { 1, 1, 1 }, tip = "Time left on HoT icons: a number, or the clock swipe. Click to switch. Grayed out while HoTs are off." },
-  { key = "ccTimer", label = "CC timer", c = { 1, 1, 1 }, tip = "Time left on the crowd-control strip: the clock swipe, or a number. Click to switch. Grayed out while Crowd control is off." },
+  { key = "hotTimer", label = "HoT timers", c = { 1, 1, 1 }, tip = "Time left on HoT icons: a number, the clock swipe, or off. Click to switch. Grayed out while HoTs are off." },
+  { key = "ccTimer", label = "CC timer", c = { 1, 1, 1 }, tip = "Time left on the crowd-control strip: the clock swipe, a number, or off. Click to switch. Grayed out while Crowd control is off." },
   { key = "hpStyle", label = "Health", c = { 0.9, 0.9, 0.9 }, tip = "Health left as %, as a number (12.3k), or off. Click to switch: % > number > off." },
 }
 local function BuildSwitches(sec, list, y0) -- half-height tiles, two per line
@@ -424,15 +424,23 @@ local function BuildSwitches(sec, list, y0) -- half-height tiles, two per line
     t.label:ClearAllPoints()
     t.label:SetPoint("LEFT", 18, 0)
     t:SetScript("OnClick", function()
-      if sw.key == "hotsFrom" then PTM_DB.parts.hotsFrom = HotsMode() == "all" and "mine" or "all"
-      elseif sw.key == "maxHots" then PTM_DB.maxHots = ns.HotsMax() % ns.MAX_ICON + 1
+      if sw.key == "hotsFrom" then -- mine > all > off (the HoTs switch) > mine
+        if HotsMode() == "off" then PTM_DB.parts.hots, PTM_DB.parts.hotsFrom = true, "mine"
+        elseif HotsMode() == "all" then PTM_DB.parts.hots = false
+        else PTM_DB.parts.hotsFrom = "all" end
+      elseif sw.key == "maxHots" then -- only how many icons show: no full settings change (it lagged)
+        PTM_DB.maxHots = ns.HotsMax() % ns.MAX_ICON + 1
+        ns.frames.PlaceIcons(); UpdateUI()
+        return
       elseif sw.key == "hpStyle" then -- % > number > off (the Health number switch) > %
         if not Part("hpText") then PTM_DB.parts.hpText, PTM_DB.hpStyle = true, "pct"
         elseif PTM_DB.hpStyle == "num" then PTM_DB.parts.hpText = false
         else PTM_DB.hpStyle = "num" end
       elseif sw.key == "hotTimer" or sw.key == "ccTimer" then -- only the countdowns change: no full settings change
-        if sw.key == "hotTimer" then PTM_DB.timerStyle = TimerStyle() == "swipe" and "numbers" or "swipe"
-        else PTM_DB.ccTimer = CcTimerStyle() == "numbers" and "swipe" or "numbers" end
+        local NEXT = sw.key == "hotTimer" and { numbers = "swipe", swipe = "off", off = "numbers" }
+          or { swipe = "numbers", numbers = "off", off = "swipe" }
+        if sw.key == "hotTimer" then PTM_DB.timerStyle = NEXT[TimerStyle()]
+        else PTM_DB.ccTimer = NEXT[CcTimerStyle()] end
         ns.frames.Retime(); UpdateUI()
         return
       else PTM_DB.parts[sw.key] = not Part(sw.key) end
@@ -447,14 +455,19 @@ detail.switches = BuildSwitches(detail, SWITCHES, -70)
 local timing = Section("timing", "OPTIONS", 102)
 timing.switches = BuildSwitches(timing, TIMER_SWITCHES, -22)
 local function SwitchState(key) -- lit?, label
-  if key == "hotsFrom" then return HotsMode() ~= "off", "HoTs from: " .. (Part("hotsFrom") == "all" and "all" or "mine") end
+  if key == "hotsFrom" then
+    if HotsMode() == "off" then return false, "HoTs from: off", true end -- gray, still clickable (back to mine)
+    return true, "HoTs from: " .. (Part("hotsFrom") == "all" and "all" or "mine")
+  end
   if key == "maxHots" then return HotsMode() ~= "off", "Max HoTs: " .. ns.HotsMax() end
   if key == "hpStyle" then
     if not Part("hpText") then return false, "Health: off", true end -- gray, still clickable (back to %)
     return true, "Health: " .. ((PTM_DB and PTM_DB.hpStyle == "num") and "number" or "%")
   end
-  if key == "hotTimer" then return HotsMode() ~= "off", "HoT timers: " .. (TimerStyle() == "swipe" and "swipe" or "numbers") end
-  if key == "ccTimer" then return CcOn(), "CC timer: " .. (CcTimerStyle() == "numbers" and "numbers" or "swipe") end
+  if key == "hotTimer" then -- off: gray, still clickable while HoTs are on
+    return HotsMode() ~= "off" and TimerStyle() ~= "off", "HoT timers: " .. TimerStyle(), HotsMode() ~= "off"
+  end
+  if key == "ccTimer" then return CcOn() and CcTimerStyle() ~= "off", "CC timer: " .. CcTimerStyle(), CcOn() end
   return Part(key) and true or false, nil
 end
 
@@ -477,7 +490,7 @@ do
   end
   local cap = raidSec:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   cap:SetPoint("TOPLEFT", 0, -55)
-  cap:SetText("1 = stacked, 8 = one long row. Too many to fit? They wrap.")
+  cap:SetText("1 = stacked, 8 = one long row.")
 end
 
 -- How the selected group is marked on Grid2's own frames (GRID2 and BOTH modes only; right under WHAT YOU SEE)

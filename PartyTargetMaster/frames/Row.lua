@@ -409,6 +409,7 @@ function Row:PlaceIcons()
   if self.iconClip then
     self.iconClip:ClearAllPoints()
     self.iconClip:SetPoint("LEFT", self.bar, "LEFT", x, 0)
+    self.iconClip:SetWidth(HotsMax() * ICON_STEP) -- Max HoTs: the clip shows that many, the rest stay hidden
   end
   for k, t in ipairs(self.hots) do
     t:ClearAllPoints()
@@ -527,7 +528,7 @@ function Row:Build()
   -- Building containers is the expensive part of a settings change (new game frames each time):
   -- skip it when nothing they depend on changed (most settings: size spot, pointer, presets of other parts...)
   -- (the timer styles aren't in it: Row:Retime switches them on the icons already there, no new frames)
-  local sig = { mode, maxn, tostring(hl), tostring(DispelOn()), tostring(CcOn()),
+  local sig = { mode, tostring(hl), tostring(DispelOn()), tostring(CcOn()),
     tostring(GridMode()), tostring(S.hotsLearned), math.floor(self.ccW or 0), math.floor(self.bar:GetWidth() + 0.5), math.floor(self.bar:GetHeight() + 0.5) }
   for _, k in ipairs(ns.DISPEL_ORDER) do
     local c = DISPEL[k]
@@ -549,7 +550,7 @@ function Row:Build()
   self.iconClip = self.iconClip or CreateFrame("Frame", nil, self.top)
   self.iconClip:SetFrameLevel(self.top:GetFrameLevel() + 1)
   self.iconClip:SetClipsChildren(true) -- extra icons never spill onto the name
-  self.iconClip:SetSize(maxn * ICON_STEP, ICON)
+  self.iconClip:SetSize(maxn * ICON_STEP, ICON) -- Max HoTs (PlaceIcons keeps it): the containers hold the most there can be
   self:PlaceIcons()
   if mode ~= "off" then
     local c = NewContainer(self.iconClip, "TOPLEFT", 1)
@@ -558,9 +559,9 @@ function Row:Build()
     if hl then
       Group(c, "1pri", "HELPFUL", 1, { includeSpellIDs = PRIORITY_SET }, function(b) InitIcon(b, true); self.hotButtons[b] = true end) -- gold frame
     end
-    Group(c, "2mine", "HELPFUL|PLAYER", maxn, { includeSpellIDs = HOT_SET }, function(b) InitIcon(b, false); self.hotButtons[b] = false end)
+    Group(c, "2mine", "HELPFUL|PLAYER", ns.MAX_ICON, { includeSpellIDs = HOT_SET }, function(b) InitIcon(b, false); self.hotButtons[b] = false end)
     if mode == "all" then
-      Group(c, "3others", "HELPFUL|!PLAYER", maxn, { includeSpellIDs = HOT_SET }, function(b) InitIcon(b, false); self.hotButtons[b] = false end)
+      Group(c, "3others", "HELPFUL|!PLAYER", ns.MAX_ICON, { includeSpellIDs = HOT_SET }, function(b) InitIcon(b, false); self.hotButtons[b] = false end)
     end
     self.iconC = c
   end
@@ -585,7 +586,7 @@ function Row:Build()
     local c = NewContainer(self.ccFrame, "TOPLEFT", 1)
     -- the game's own crowd control category: it refuses spell-ID lists for debuffs on friendly players
     Group(c, "cc", "HARMFUL|CROWD_CONTROL", 1, nil, function(b)
-      InitCC(b, w, h, coord, CcTimerStyle() == "numbers", CC_NUM_W, grid)
+      InitCC(b, w, h, coord, CcTimerStyle() == "numbers", CC_NUM_W, grid, CcTimerStyle() == "off")
       -- the game shows/hides this icon itself and won't let us hook it: ns.Timers checks it each tick
       self.ccButtons = self.ccButtons or {}
       self.ccButtons[b] = true
@@ -602,7 +603,7 @@ function Row:Retime()
   local grid = GridMode()
   local w, h = self.ccW or self.bar:GetWidth(), grid and CC_SQ or CC_H
   for b in pairs(self.ccButtons or {}) do
-    pcall(InitCC, b, w, h, self.ccCoord or { 0.08, 0.92, 0.08, 0.92 }, CcTimerStyle() == "numbers", CC_NUM_W, grid)
+    pcall(InitCC, b, w, h, self.ccCoord or { 0.08, 0.92, 0.08, 0.92 }, CcTimerStyle() == "numbers", CC_NUM_W, grid, CcTimerStyle() == "off")
   end
 end
 

@@ -312,9 +312,10 @@ local function MatchingPreset() -- the preset whose parts are exactly the curren
     if same then return p end
   end
 end
-local function TimerStyle() return Choice("timerStyle", "numbers", "swipe") end
--- CC TIMER: the clock swipe over the CC strip, or a number in a small box at its left end
-local function CcTimerStyle() return Choice("ccTimer", "swipe", "numbers") end
+-- HoT TIMERS: a number on the icons, the clock swipe, or off (no countdown)
+local function TimerStyle() return Choice("timerStyle", "numbers", "swipe", "off") end
+-- CC TIMER: the clock swipe over the CC strip, a number in a small box at its left end, or off
+local function CcTimerStyle() return Choice("ccTimer", "swipe", "numbers", "off") end
 local CC_NUM_W = 11 -- width of that number box
 -- Saved spots for the box and the raid frames: the TOP-RIGHT corner, in screen units, so changing
 -- SIZE, BOX WIDTH or GRID grows the frame away from that corner instead of moving it around.
