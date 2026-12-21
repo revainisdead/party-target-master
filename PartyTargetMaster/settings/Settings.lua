@@ -406,7 +406,7 @@ local TIMER_SWITCHES = {
   { key = "maxHots", label = "Max HoTs", c = { 0.35, 0.9, 0.45 }, tip = "How many HoT icons at most: 1 to 5. Click to count up." },
   { key = "hotTimer", label = "HoT timers", c = { 1, 1, 1 }, tip = "Time left on HoT icons: a number, or the clock swipe. Click to switch. Grayed out while HoTs are off." },
   { key = "ccTimer", label = "CC timer", c = { 1, 1, 1 }, tip = "Time left on the crowd-control strip: the clock swipe, or a number. Click to switch. Grayed out while Crowd control is off." },
-  { key = "hpStyle", label = "Health", c = { 0.9, 0.9, 0.9 }, tip = "Health as % or as a number (12.3k). Click to switch." },
+  { key = "hpStyle", label = "Health", c = { 0.9, 0.9, 0.9 }, tip = "Health left as %, as a number (12.3k), or off. Click to switch: % > number > off." },
 }
 local function BuildSwitches(sec, list, y0) -- half-height tiles, two per line
   local tiles = {}
@@ -426,9 +426,15 @@ local function BuildSwitches(sec, list, y0) -- half-height tiles, two per line
     t:SetScript("OnClick", function()
       if sw.key == "hotsFrom" then PTM_DB.parts.hotsFrom = HotsMode() == "all" and "mine" or "all"
       elseif sw.key == "maxHots" then PTM_DB.maxHots = ns.HotsMax() % ns.MAX_ICON + 1
-      elseif sw.key == "hpStyle" then PTM_DB.hpStyle = ns.HpTextMode() == "num" and "pct" or "num"
-      elseif sw.key == "hotTimer" then PTM_DB.timerStyle = TimerStyle() == "swipe" and "numbers" or "swipe"
-      elseif sw.key == "ccTimer" then PTM_DB.ccTimer = CcTimerStyle() == "numbers" and "swipe" or "numbers"
+      elseif sw.key == "hpStyle" then -- % > number > off (the Health number switch) > %
+        if not Part("hpText") then PTM_DB.parts.hpText, PTM_DB.hpStyle = true, "pct"
+        elseif PTM_DB.hpStyle == "num" then PTM_DB.parts.hpText = false
+        else PTM_DB.hpStyle = "num" end
+      elseif sw.key == "hotTimer" or sw.key == "ccTimer" then -- only the countdowns change: no full settings change
+        if sw.key == "hotTimer" then PTM_DB.timerStyle = TimerStyle() == "swipe" and "numbers" or "swipe"
+        else PTM_DB.ccTimer = CcTimerStyle() == "numbers" and "swipe" or "numbers" end
+        ns.frames.Retime(); UpdateUI()
+        return
       else PTM_DB.parts[sw.key] = not Part(sw.key) end
       ns.Changed()
     end)
@@ -443,7 +449,10 @@ timing.switches = BuildSwitches(timing, TIMER_SWITCHES, -22)
 local function SwitchState(key) -- lit?, label
   if key == "hotsFrom" then return HotsMode() ~= "off", "HoTs from: " .. (Part("hotsFrom") == "all" and "all" or "mine") end
   if key == "maxHots" then return HotsMode() ~= "off", "Max HoTs: " .. ns.HotsMax() end
-  if key == "hpStyle" then return Part("hpText") and true or false, "Health: " .. ((PTM_DB and PTM_DB.hpStyle == "num") and "number" or "%") end
+  if key == "hpStyle" then
+    if not Part("hpText") then return false, "Health: off", true end -- gray, still clickable (back to %)
+    return true, "Health: " .. ((PTM_DB and PTM_DB.hpStyle == "num") and "number" or "%")
+  end
   if key == "hotTimer" then return HotsMode() ~= "off", "HoT timers: " .. (TimerStyle() == "swipe" and "swipe" or "numbers") end
   if key == "ccTimer" then return CcOn(), "CC timer: " .. (CcTimerStyle() == "numbers" and "numbers" or "swipe") end
   return Part(key) and true or false, nil
@@ -1103,7 +1112,7 @@ moveBtn:SetPoint("TOPRIGHT", 0, -22)
 moveBtn.label:SetFontObject("GameFontNormalLarge")
 local sizeSl = StepSlider(boxSec, -24, "Size", 5, "How big the frames are.")
 -- Width: stretches the box, mostly the health bar, so longer names fit
-local widthSl = StepSlider(boxSec, -54, "Width", #WIDTHS, "Narrowest = GRID cells; wider = longer names and health bars.")
+local widthSl = StepSlider(boxSec, -54, "Width", #WIDTHS, "Narrowest = Small Grid: square cells; wider = longer names and health bars.")
 
 -- Like settings together: the big idea and its keys first, then try it, how it looks, what it shows
 -- TEST across the top, then two columns: left = how it works, keys and how it looks;
@@ -1414,10 +1423,11 @@ UpdateUI = function()
   -- Timer tiles always have a value (swipe or numbers), so they are always lit; the label says which.
   -- Always shown; grayed out and unclickable while its feature (HoTs / crowd control) is off in PRESETS.
   for _, t in ipairs(timing.switches) do
-    local applies, label = SwitchState(t.sw.key)
+    local applies, label, clickable = SwitchState(t.sw.key)
     applies = applies and not timing.off
     Paint(t, COLORS.timing, applies)
-    SetOn(t, applies, timing.off or "Its part is off in PRESETS.")
+    SetOn(t, applies or (clickable and not timing.off), timing.off or "Its part is off in PRESETS.")
+    if clickable and not applies and not timing.off then t:SetAlpha(0.6) end -- off, but a click turns it back on
     t.mark:SetAlpha(applies and 1 or 0.3)
     t.label:SetText(label)
   end
@@ -1440,7 +1450,7 @@ UpdateUI = function()
   Paint(intro.setupBtn, COLORS.intro, not have)
   intro.hint:SetText(have and "|cff55ff55target macros ready|r" or "|cffffaa33target macros not set up|r")
   sizeSl.Paint(ns.SizeIndex(), COLORS.box, math.floor(ns.core.Scale() * 100 + 0.5) .. "%")
-  widthSl.Paint(ns.WidthIndex(), COLORS.box, ns.GridMode() and "GRID" or (Extra() == 0 and "normal" or ("+" .. Extra())))
+  widthSl.Paint(ns.WidthIndex(), COLORS.box, ns.GridMode() and "Small Grid" or (Extra() == 0 and "normal" or ("+" .. Extra())))
   local canMove = ShowRows() and not fight
   Paint(moveBtn, COLORS.box, S.unlocked)
   SetOn(moveBtn, canMove, fight and NOT_IN_COMBAT or noRows)

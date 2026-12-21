@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- BOX WIDTH: the narrowest step is called Small Grid (not to be mixed up with Grid2). In Small Grid, the health left sits in the middle of each square.
+- OPTIONS: Health goes % > number > off. Off grays the tile; another click brings back %.
+- OPTIONS: HoT timers and CC timer switch right away (they lagged: every click rebuilt all the frames' icons).
 - BOX WIDTH has 5 steps, like SIZE: the widest one (120) is gone. If you had it, you get the next widest.
 - Crowd control: the icon sits 2 pixels higher.
 - Crowd control: the icon gets a very thin black frame, so it stands apart from the health bar.

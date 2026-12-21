@@ -485,8 +485,9 @@ function Row:Layout()
     self.hotFc:SetWidth(w)
     -- a band from the middle of the square icon, so it fills the strip unsquashed
     self.ccFrame:SetSize(self.ccW, grid and CC_SQ or CC_H)
-    self.hpText:ClearAllPoints() -- GRID: a bit up, clear of the crowd control square
-    self.hpText:SetPoint("RIGHT", self.bar, "RIGHT", -2, grid and 5 or 0)
+    self.hpText:ClearAllPoints() -- Small Grid: in the middle of the square; rows: at the bar's right end
+    if grid then self.hpText:SetPoint("CENTER", self.bar, "CENTER", 0, 0)
+    else self.hpText:SetPoint("RIGHT", self.bar, "RIGHT", -2, 0) end
     -- numbers: a box left of the strip; GRID: over the square icon, on a dark veil
     local numW = (CcTimerStyle() == "numbers" and not grid) and CC_NUM_W or 0
     self.cc:SetPoint("TOPLEFT", numW, 0)
@@ -525,7 +526,8 @@ function Row:Build()
   local care = PTM_DB and PTM_DB.dispel or {}
   -- Building containers is the expensive part of a settings change (new game frames each time):
   -- skip it when nothing they depend on changed (most settings: size spot, pointer, presets of other parts...)
-  local sig = { mode, maxn, tostring(hl), tostring(DispelOn()), tostring(CcOn()), CcTimerStyle(), ns.TimerStyle(),
+  -- (the timer styles aren't in it: Row:Retime switches them on the icons already there, no new frames)
+  local sig = { mode, maxn, tostring(hl), tostring(DispelOn()), tostring(CcOn()),
     tostring(GridMode()), tostring(S.hotsLearned), math.floor(self.ccW or 0), math.floor(self.bar:GetWidth() + 0.5), math.floor(self.bar:GetHeight() + 0.5) }
   for _, k in ipairs(ns.DISPEL_ORDER) do
     local c = DISPEL[k]
@@ -543,6 +545,7 @@ function Row:Build()
   self.iconC, self.dotC, self.ccC = nil, nil, nil
   self.boxButtons = {}
   self.ccButtons = {}
+  self.hotButtons = {} -- HoT icon -> gold-framed? (Row:Retime)
   self.iconClip = self.iconClip or CreateFrame("Frame", nil, self.top)
   self.iconClip:SetFrameLevel(self.top:GetFrameLevel() + 1)
   self.iconClip:SetClipsChildren(true) -- extra icons never spill onto the name
@@ -553,11 +556,11 @@ function Row:Build()
     -- Explicit spell-ID lists, not Blizzard's RAID/RAID_IN_COMBAT categories: those don't
     -- know Classic HoTs, so the icons vanished as soon as combat started.
     if hl then
-      Group(c, "1pri", "HELPFUL", 1, { includeSpellIDs = PRIORITY_SET }, function(b) InitIcon(b, true) end) -- gold frame
+      Group(c, "1pri", "HELPFUL", 1, { includeSpellIDs = PRIORITY_SET }, function(b) InitIcon(b, true); self.hotButtons[b] = true end) -- gold frame
     end
-    Group(c, "2mine", "HELPFUL|PLAYER", maxn, { includeSpellIDs = HOT_SET }, function(b) InitIcon(b, false) end)
+    Group(c, "2mine", "HELPFUL|PLAYER", maxn, { includeSpellIDs = HOT_SET }, function(b) InitIcon(b, false); self.hotButtons[b] = false end)
     if mode == "all" then
-      Group(c, "3others", "HELPFUL|!PLAYER", maxn, { includeSpellIDs = HOT_SET }, function(b) InitIcon(b, false) end)
+      Group(c, "3others", "HELPFUL|!PLAYER", maxn, { includeSpellIDs = HOT_SET }, function(b) InitIcon(b, false); self.hotButtons[b] = false end)
     end
     self.iconC = c
   end
@@ -590,6 +593,17 @@ function Row:Build()
     self.ccC = c
   end
   self:Bind()
+end
+
+-- HoT TIMERS / CC TIMER changed: switch the countdown on the icons already there (rebuilding every
+-- container made those clicks lag)
+function Row:Retime()
+  for b, gold in pairs(self.hotButtons or {}) do pcall(InitIcon, b, gold) end
+  local grid = GridMode()
+  local w, h = self.ccW or self.bar:GetWidth(), grid and CC_SQ or CC_H
+  for b in pairs(self.ccButtons or {}) do
+    pcall(InitCC, b, w, h, self.ccCoord or { 0.08, 0.92, 0.08, 0.92 }, CcTimerStyle() == "numbers", CC_NUM_W, grid)
+  end
 end
 
 -- Point a self's containers at its unit (or nothing, in TEST mode / empty slot)

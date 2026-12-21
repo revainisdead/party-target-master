@@ -393,3 +393,13 @@ function ns.Restyle()
   ns.Show()
 end
 ns.Refresh = Refresh
+-- HoT TIMERS / CC TIMER clicks: only what the countdowns change (the CC strip's room for the number:
+-- Row:Layout, no secure resizing), then the icons switch in place (Row:Retime). A full settings change lagged.
+function ns.frames.Retime()
+  ns.Timed("retime (timer styles)", function()
+    for _, list in ipairs({ rows, petRows, cells, previewCells }) do
+      for _, row in pairs(list) do row:Layout(); row:Retime() end
+    end
+  end)
+  ns.Show()
+end
