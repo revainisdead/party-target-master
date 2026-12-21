@@ -31,8 +31,8 @@ local CLASS_COLOR = { SHAMAN = { r = 0, g = 0.44, b = 0.87 } }
 local LOW_OUT = 3 -- low health glow: how far it reaches above and below the bar (the gap between rows)
 local CC_H = 7 -- crowd control strip: lower half of the bar; the name moves up into the top half while it shows
 local CC_SQ = 13 -- GRID: crowd control is a square icon in the bottom-right corner
-local NAME_UP = 5 -- how far the name moves up while crowd-controlled (clear of the raised CC strip)
-local CC_UP, CC_UP_GRID = 3, 2 -- the crowd control icon sits this far up from the bar's bottom (GRID: from its corner spot)
+local NAME_UP = 4 -- how far the name moves up while crowd-controlled
+local CC_UP, CC_UP_GRID = 2, 2 -- the crowd control icon sits this far up from the bar's bottom (GRID: from its corner spot)
 local MANA_H = 2 -- healers' mana: a thin strip over the bottom of the health bar
 local ROLE_W = 11 -- room the role icon (tank shield, healer cross) takes before the name
 
