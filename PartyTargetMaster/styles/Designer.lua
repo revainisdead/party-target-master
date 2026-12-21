@@ -56,11 +56,10 @@ onLabel:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 0, -11)
 onLabel:SetText("Pointer on:")
 local onTiles = {}
 for i, o in ipairs({ { look = "party", label = "PARTY", tip = "The pointer marks the group you're on; your target gets the gold box." },
-  { look = "current", label = "MEMBER", tip = "The pointer marks your target's row; the group gets the gold box." },
-  { look = "boxes", label = "NONE", tip = "No pointer: the group and your target each get a gold box (DOUBLE BOX)." } }) do
+  { look = "current", label = "MEMBER", tip = "The pointer marks your target's row; the group gets the gold box." } }) do
   local b = CreateFrame("Button", nil, win)
-  b:SetSize(64, 20)
-  b:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 70 + (i - 1) * 68, -6)
+  b:SetSize(80, 20)
+  b:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 70 + (i - 1) * 86, -6)
   b.bg = b:CreateTexture(nil, "BACKGROUND")
   b.bg:SetAllPoints()
   b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -303,7 +302,7 @@ local function Update(fight)
   pick:SetEnabled(used)
   pick:SetAlpha(used and 1 or 0.45)
   if not used then
-    desc:SetText(look == "boxes" and "No pointer: both get a gold box (DOUBLE BOX). Pick PARTY or MEMBER above to use one."
+    desc:SetText(look == "boxes" and "No pointer: the group and your target both have the gold box (TARGET ARROW). Pick PARTY or MEMBER above to use one."
       or "The pointer on your party shows in RAID mode only. Pick MEMBER above to use it here.")
   end
   UpdateHeals()

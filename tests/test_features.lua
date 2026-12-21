@@ -347,9 +347,15 @@ feature("SHOW-2", "Raid: the pointer marks your group, the gold box your target 
   eq(w.cell("B3").ring:IsShown(), false)
   w.env.PTM_DB.look = "current"; w.ns.Changed(); w.tick()
   ok(w.cell("B3").ring:IsShown(), "pointer on your target"); eq(w.cell("B3").threatBox[1]:IsShown(), false)
-  w.env.PTM_DB.look = "boxes"; w.ns.Changed(); w.tick() -- DOUBLE BOX: both a gold box, no pointer
-  ok(w.cell("B3").threatBox[1]:IsShown(), "double box: gold box on your target"); eq(w.cell("B3").ring:IsShown(), false, "no pointer")
+  -- TARGET ARROW tiles: Party POINTER, Party BOX, Member BOX, Member POINTER. Both BOX can be picked; one pointer at most
+  local t = w.ns.settings.targetLook
+  w.click(t[3]); w.tick(); eq(w.env.PTM_DB.look, "boxes", "party BOX + member BOX")
+  ok(w.cell("B3").threatBox[1]:IsShown(), "both box: gold box on your target"); eq(w.cell("B3").ring:IsShown(), false, "no pointer")
   eq(groupPointer:IsShown(), false, "no pointer on the group")
+  w.click(t[1]); eq(w.env.PTM_DB.look, "party", "party POINTER: member keeps the box")
+  w.click(t[2]); eq(w.env.PTM_DB.look, "boxes", "party BOX: both box")
+  w.click(t[4]); eq(w.env.PTM_DB.look, "current", "member POINTER: party has the box")
+  w.click(t[1]); eq(w.env.PTM_DB.look, "party", "party POINTER takes the pointer: member gets the box")
   clean(w)
 end)
 feature("SHOW-3", "Grid2: a gold box or arrow on the selected group, right on Grid2's own frames", function()

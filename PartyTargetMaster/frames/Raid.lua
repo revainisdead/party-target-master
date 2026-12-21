@@ -426,7 +426,7 @@ do
     end
     FitBg(lastG)
     local l, r, t, b = GroupRect(g)
-    -- DOUBLE BOX: the group's box stands 2px further out, so it never runs into your target's box on the row
+    -- both have the box: the group's box stands 2px further out, so it never runs into your target's box on the row
     local pad = ns.core.Look() == "boxes" and 4 or 2
     raidMark:ClearAllPoints()
     raidMark:SetPoint("TOPLEFT", raid, "TOPLEFT", l - pad, t + pad)

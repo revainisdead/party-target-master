@@ -506,44 +506,48 @@ end
 designerBtn:SetScript("OnClick", function() local w = ns.styles.window; if w then w:SetShown(not w:IsShown()) end end)
 
 -- Target arrow, compact: who gets the pointer (the Designer's style) and who the gold box, and the pointer's
--- side on a row. Party and Member are opposite rows: each column is one choice (the pointer on one at most).
---   column 1: party POINTER, member BOX (default)   column 2: party BOX, member POINTER (PTM_DB.look = "current")
---   column 3: DOUBLE BOX, both a gold box, no pointer (PTM_DB.look = "boxes")
+-- side on a row. Party and Member each pick POINTER or BOX; the pointer goes on one of them at most, so picking
+-- it on one gives the other the BOX. Both can have the BOX.
+--   party POINTER, member BOX (default, look "party")   party BOX, member POINTER ("current")
+--   party BOX, member BOX ("boxes": no pointer)
 local targetSec = Section("target", "TARGET ARROW", 98)
 do
   local LW, gap = 58, 6
-  local tw = math.floor((UI_W - 24 - LW - 2 * gap) / 3) -- three columns: POINTER / BOX / DOUBLE BOX
-  local sw = math.floor((UI_W - 24 - LW - gap) / 2) -- Side: two wide tiles
+  local tw = math.floor((UI_W - 24 - LW - gap) / 2)
   local function Label(text, r)
     local fs = targetSec:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     fs:SetPoint("TOPLEFT", 0, -22 - (r - 1) * 25 - 5)
     fs:SetText(text)
   end
-  local function Small(label, tip, r, c, w)
-    w = w or tw
-    local t = Tile(targetSec, w, 21, label, nil, tip)
-    t:SetPoint("TOPLEFT", LW + (c - 1) * (w + gap), -22 - (r - 1) * 25)
+  local function Small(label, tip, r, c)
+    local t = Tile(targetSec, tw, 21, label, nil, tip)
+    t:SetPoint("TOPLEFT", LW + (c - 1) * (tw + gap), -22 - (r - 1) * 25)
     return t
   end
   Label("Party", 1); Label("Member", 2); Label("Side", 3)
-  local LOOK = { "party", "current", "boxes" }
   targetSec.look = {}
-  local function Look(label, tip, r, c)
+  -- r: 1 = Party, 2 = Member; what: "pointer" or "box"
+  local function Look(label, tip, r, c, what)
     local t = Small(label, tip, r, c)
-    t.col = c
-    t:SetScript("OnClick", function() PTM_DB.look = LOOK[c]; ns.Changed() end)
+    t.row, t.what = r, what
+    t:SetScript("OnClick", function()
+      local partyBox, memberBox = ns.core.Look() ~= "party", ns.core.MemberBox()
+      if r == 1 then partyBox = what == "box" else memberBox = what == "box" end
+      if what == "pointer" then if r == 1 then memberBox = true else partyBox = true end end -- one pointer at most
+      PTM_DB.look = (partyBox and memberBox) and "boxes" or partyBox and "current" or "party"
+      ns.Changed()
+    end)
     targetSec.look[#targetSec.look + 1] = t
   end
-  Look("POINTER", "The group you're on gets the Arrow Designer's pointer, above or below it (Side). RAID mode only. Your target then gets the gold box.", 1, 1)
-  Look("BOX", "The group you're on gets a gold box. Your target then gets the pointer.", 1, 2)
-  Look("BOX", "Your target gets a gold box on its row's edge. The group gets the pointer.", 2, 1)
-  Look("POINTER", "Your target gets the Arrow Designer's pointer beside its row. The group gets the gold box.", 2, 2)
-  Look("BOX", "DOUBLE BOX: the group you're on gets a gold box, and so does your target. No pointer.", 1, 3)
-  Look("BOX", "DOUBLE BOX: your target gets a gold box on its row, and so does the group. No pointer.", 2, 3)
+  Look("POINTER", "The group you're on gets the Arrow Designer's pointer, above or below it (Side). RAID mode only. Your target then gets the gold box.", 1, 1, "pointer")
+  Look("BOX", "The group you're on gets a gold box. Your target keeps its gold box or pointer.", 1, 2, "box")
+  Look("BOX", "Your target gets a gold box on its row's edge. The group keeps its gold box or pointer.", 2, 1, "box")
+  Look("POINTER", "Your target gets the Arrow Designer's pointer beside its row. The group then gets the gold box.", 2, 2, "pointer")
+  ns.settings.targetLook = targetSec.look -- (the tests click these)
   -- Side: where the pointer sits. Member has it: LEFT / RIGHT of the row. Party has it: TOP / BOTTOM of the group.
   targetSec.side = {
-    Small("LEFT", "The pointer sits left of your target's row, pointing right at it.", 3, 1, sw),
-    Small("RIGHT", "The pointer sits right of your target's row, pointing left at it.", 3, 2, sw),
+    Small("LEFT", "The pointer sits left of your target's row, pointing right at it.", 3, 1),
+    Small("RIGHT", "The pointer sits right of your target's row, pointing left at it.", 3, 2),
   }
   local SIDE = { { "left", "top" }, { "right", "bottom" } }
   for i, t in ipairs(targetSec.side) do
@@ -553,10 +557,10 @@ do
     end)
   end
   HelpMark(targetSec, "Pointer or box", {
-    "One of the two gets the pointer (the Arrow Designer's style and color), the other a gold box. Or both a gold box: DOUBLE BOX.",
+    "One of the two gets the pointer (the Arrow Designer's style and color), the other a gold box. Or both get a gold box.",
     { head = "Party POINTER, Member BOX" }, "Pointer under the group you're on; gold box on your target's row.",
     { head = "Party BOX, Member POINTER" }, "Gold box around the group; pointer beside your target's row.",
-    { head = "DOUBLE BOX" }, "Third column: a gold box around the group and one on your target's row. No pointer.",
+    { head = "Party BOX, Member BOX" }, "A gold box around the group and one on your target's row. No pointer.",
     "Side: where the pointer sits. On your target: LEFT or RIGHT of the row. On the party: TOP or BOTTOM of the group.",
   })
 end
@@ -1297,9 +1301,10 @@ UpdateUI = function()
   SetOn(designerBtn, not designerSec.off, designerSec.off)
   do -- TARGET ARROW: the lit column, and Side grayed while the member gets the box
     local look = ns.core.Look()
-    local col = look == "party" and 1 or look == "boxes" and 3 or 2
+    local col = look == "party" and 1 or look == "boxes" and 3 or 2 -- 3: both BOX, no pointer
+    local partyWhat, memberWhat = look == "party" and "pointer" or "box", ns.core.MemberBox() and "box" or "pointer"
     for _, t in ipairs(targetSec.look) do
-      Paint(t, COLORS.target, not targetSec.off and t.col == col)
+      Paint(t, COLORS.target, not targetSec.off and t.what == (t.row == 1 and partyWhat or memberWhat))
       SetOn(t, not targetSec.off, targetSec.off)
     end
     -- Side follows who has the pointer: LEFT / RIGHT on the member, TOP / BOTTOM on the party
@@ -1313,7 +1318,7 @@ UpdateUI = function()
       t.tipText = tips[i]
       local shows = not targetSec.off and col ~= 3 and (not party or RaidOn()) -- the party's pointer: raid frames only
       Paint(t, COLORS.target, shows and i == lit)
-      SetOn(t, shows, targetSec.off or (col == 3 and "DOUBLE BOX: no pointer, so no side.") or "The pointer on your party shows in RAID mode only.")
+      SetOn(t, shows, targetSec.off or (col == 3 and "Both have the box: no pointer, so no side.") or "The pointer on your party shows in RAID mode only.")
     end
     if not targetSec.off then targetSec.hint:SetText(party and not RaidOn() and "|cff888888party pointer: RAID only|r" or "") end
   end
