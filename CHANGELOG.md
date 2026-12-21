@@ -2,24 +2,21 @@
 
 ## [Unreleased]
 
-- OPTIONS: HoTs from goes mine > all > off (off turns HoTs off; another click brings them back). HoT timers and CC timer each get an off step too: no countdown.
-- OPTIONS: Max HoTs switches right away (it lagged like the timers did).
-- GROUPS PER ROW: shorter note under the numbers.
-- The Arrow Designer section is now at the top of the settings window's right column.
-- Arrow Designer: a "(glow)" style picked after a "(glow pulse)" one is full brightness again (it could stay stuck at the pulse's dimness).
-- BOX WIDTH: the narrowest step is called Small Grid (not to be mixed up with Grid2). In Small Grid, the health left sits in the middle of each square.
-- OPTIONS: Health goes % > number > off. Off grays the tile; another click brings back %.
-- OPTIONS: HoT timers and CC timer switch right away (they lagged: every click rebuilt all the frames' icons).
-- BOX WIDTH has 5 steps, like SIZE: the widest one (120) is gone. If you had it, you get the next widest.
-- Crowd control: the icon sits 2 pixels higher.
-- Crowd control: the icon gets a very thin black frame, so it stands apart from the health bar.
-- Threat strip: no more yellow. Gray under 75%, orange at 75-99%, red at 100%.
-- TARGET ARROW: a third column, DOUBLE BOX: the group you're on and your target each get a gold box, no pointer (the group's box stands a little further out so the two never run together). Each column is one joined tile (Party and Member together), so it reads as one choice, with one tooltip for the whole column. Also in the Arrow Designer: Pointer on NONE.
-- Offline healers: no mana strip.
-- In the Lab: Mark my group. Your role's icon (tank, healer or damage), in red, over the raid group you're in.
-- Offline members: the whole bar turns dark gray, with just a hint of their class color, next to the "offline" label.
+## [1.0.6] - 2026-12-20
+
+- TARGET ARROW: a third column, DOUBLE BOX: the group you're on and your target each get a gold box, no pointer (the group's box stands a little further out so the two never run together). Each column is one joined tile, Party and Member together, with one tooltip, so it reads as one choice. In the Arrow Designer: Pointer on NONE.
 - Priority role is now two switches, Tank badge and Healer badge, so you can show just one. Pets is back next to Low health glow, and the badges share the last line. Your old setting carries over to both.
+- Offline members: the whole bar turns dark gray, with just a hint of their class color, next to the "offline" label. No mana strip.
+- Threat strip: no more yellow. Gray under 75%, orange at 75-99%, red at 100%.
+- OPTIONS: Health (% > number > off), HoTs from (mine > all > off), HoT timers (numbers > swipe > off) and CC timer (swipe > numbers > off) each have an off step. Off grays the tile; another click turns it back on. HoTs from: off turns HoTs off.
+- OPTIONS: HoT timers, CC timer and Max HoTs switch right away (every click used to rebuild all the frames' icons, and it lagged).
+- BOX WIDTH: 5 steps, like SIZE (the widest, +120, is gone: if you had it, you get +90). The narrowest step is called Small Grid, so it isn't mixed up with Grid2; there, the health left sits in the middle of each square.
+- Crowd control: the icon has a very thin black frame and sits 2 pixels higher.
+- The Arrow Designer section is at the top of the settings window's right column.
+- Arrow Designer: a "(glow)" style picked after a "(glow pulse)" one is full brightness again (it could stay stuck at the pulse's dimness).
 - In the Lab: Fit party background. Not in a raid, the background ends at the last member (just you: one row), so you see someone join; pets move up under them. In a raid: the full group, as before.
+- In the Lab: Mark my group. Your role's icon (tank, healer or damage), in red, over the raid group you're in.
+- GROUPS PER ROW: shorter note under the numbers.
 - The description's Top features list Grid2 support and the dispel and threat indicators.
 
 ## [1.0.5] - 2026-12-19
