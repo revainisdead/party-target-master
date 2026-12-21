@@ -45,7 +45,7 @@ function ns.styles.NewPreview(parent, width)
     local cw, ch = ns.CellW(), ns.CellH()
     local gh = 5 * (ch + 1) - 1
     local party = ns.Redesign()
-    local boxes = ns.core.Look() == "boxes" -- both have the box: no pointer, centered
+    local boxes = ns.core.Look() == "boxes" -- DOUBLE BOX: no pointer, centered
     local areaH = gh + 2 * POINTER_ROOM
     area:SetHeight(areaH)
     group:SetSize(cw, gh)
