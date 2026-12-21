@@ -40,7 +40,7 @@ local function ThreatColor(unit)
           if not threatCurve then
             threatCurve = C_CurveUtil.CreateColorCurve()
             threatCurve:SetType(Enum.LuaCurveType.Step)
-            for _, pt in ipairs({ { 0, THREAT.low }, { 50, THREAT.yellow }, { 75, THREAT.orange }, { 100, THREAT.red } }) do
+            for _, pt in ipairs({ { 0, THREAT.low }, { 75, THREAT.orange }, { 100, THREAT.red } }) do
               threatCurve:AddPoint(pt[1], CreateColor(pt[2][1], pt[2][2], pt[2][3], 1))
             end
           end

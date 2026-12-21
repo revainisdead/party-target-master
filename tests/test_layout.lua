@@ -383,7 +383,7 @@ H.test("a hidden threat answer is never compared", function()
   local ns = H.Load({}, { UnitExists = function() return true end, UnitCanAttack = function() return true end,
     issecretvalue = function(v) return v == SECRET end, UnitThreatSituation = function() return nil end,
     UnitDetailedThreatSituation = function() return tank, nil, pct end, C_CurveUtil = false })
-  H.eq(ns.ThreatColor("raid1"), ns.THREAT.yellow)
+  H.eq(ns.ThreatColor("raid1"), ns.THREAT.low, "60%: gray (no yellow)")
   tank = true; H.eq(ns.ThreatColor("raid1"), ns.THREAT.red)
   tank, pct = SECRET, SECRET; H.eq(ns.ThreatColor("raid1"), nil)
 end)

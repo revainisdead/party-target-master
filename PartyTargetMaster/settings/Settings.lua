@@ -386,7 +386,7 @@ do
 end
 -- The switches: half-height tiles, two per line, each with a little swatch of what it draws
 local SWITCHES = {
-  { key = "threat", label = "Threat strip", c = THREAT.orange, tip = "Thin strip on the left: their threat on the mob (yellow, orange, red)." },
+  { key = "threat", label = "Threat strip", c = THREAT.orange, tip = "Thin strip on the left: their threat on the mob (gray, orange, red)." },
   { key = "mana", label = "Healer mana", c = { 0.25, 0.55, 1 }, tip = "Thin blue mana strip on the bottom of healers' health bars." },
   { key = "cc", label = "Crowd control", c = { 1, 0.85, 0.3 }, tip = "Stun, fear, sheep...: the spell's icon as a strip under the name." },
   { key = "dispel", label = "Dispel dot", c = DISPEL.Magic, tip = "A colored dot when they have something you can dispel (pick which kinds below)." },
@@ -1156,8 +1156,7 @@ local KEY = { -- slot: a color you can change (click its swatch)
   { slot = "pet", t = "Green bars under the group = pets" },
   { slot = "range", t = "Gray, faded row = out of range (40 yd)" },
   { head = "Thin strip on left: threat on the mob" },
-  { slot = "threatLow", t = "Gray: under 50%" },
-  { slot = "threatYellow", t = "Yellow: 50-75%" },
+  { slot = "threatLow", t = "Gray: under 75%" },
   { slot = "threatOrange", t = "Orange: 75-99%, it'll turn soon" },
   { slot = "threatRed", t = "Red: 100%+, it's on them" },
   { head = "After the health: heal forecast" },
@@ -1309,7 +1308,7 @@ UpdateUI = function()
       -- the other row has the pointer: say this one moves it (one pointer at a time)
       local other = t.row == 1 and memberWhat or partyWhat
       t.tipText = (t.what == "pointer" and other == "pointer")
-        and t.baseTip .. "\n\n|cffffd100One pointer at a time: picking this moves it here from " .. (t.row == 1 and "Member" or "Party") .. ".|r"
+        and t.baseTip .. "\n\n|cffff3030One pointer at a time: picking this moves it here from " .. (t.row == 1 and "Member" or "Party") .. ".|r"
         or nil
     end
     -- Side follows who has the pointer: LEFT / RIGHT on the member, TOP / BOTTOM on the party

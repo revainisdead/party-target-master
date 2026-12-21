@@ -218,12 +218,11 @@ end
 local MAX_ICON = 5
 local ICON, ICON_STEP, TIMER_SIZE = 9, 10, 7 -- HoT icon size, spacing, countdown font (small: the bar stays visible)
 local DOT_ROOM = 12 -- space after the bar for the dispel square, on the dark background
--- Threat strip, by threat % on the mob: under 50 gray, 50+ yellow, 75+ orange (it will turn
--- to you soon), 100+ red (it's on you, or more than on you)
-local THREAT = { low = { 0.5, 0.5, 0.5 }, yellow = { 1, 0.9, 0.1 }, orange = { 1, 0.5, 0 }, red = { 1, 0, 0 } }
+-- Threat strip, by threat % on the mob: under 75 gray, 75+ orange (it will turn to you soon),
+-- 100+ red (it's on you, or more than on you)
+local THREAT = { low = { 0.5, 0.5, 0.5 }, orange = { 1, 0.5, 0 }, red = { 1, 0, 0 } }
 local function ThreatPctColor(p)
-  if p >= 100 then return THREAT.red elseif p >= 75 then return THREAT.orange
-  elseif p >= 50 then return THREAT.yellow end
+  if p >= 100 then return THREAT.red elseif p >= 75 then return THREAT.orange end
   return THREAT.low
 end
 local OFF = { 0.15, 0.15, 0.15 }
@@ -238,7 +237,7 @@ local RANGE_COLOR = { 0.45, 0.45, 0.45 } -- out of range (40 yd): the health fil
 -- so everything that draws with them picks the new color up; PTM_DB.colors holds only your changes.
 local COLOR_SLOTS = {
   target = TARGET_COLOR, forecast = FORECAST_COLOR, hotForecast = HOT_FC_COLOR, danger = DANGER_COLOR, pet = PET_COLOR, range = RANGE_COLOR, box = BOX_COLOR,
-  threatLow = THREAT.low, threatYellow = THREAT.yellow, threatOrange = THREAT.orange, threatRed = THREAT.red,
+  threatLow = THREAT.low, threatOrange = THREAT.orange, threatRed = THREAT.red,
   curse = DISPEL.Curse, magic = DISPEL.Magic, disease = DISPEL.Disease, poison = DISPEL.Poison,
 }
 local COLOR_DEFAULTS = {}

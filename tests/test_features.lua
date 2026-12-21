@@ -442,7 +442,7 @@ feature("MEMBER-5", "crowd control", function()
   eq(Look(sheep, { cc = false }).cc:IsShown(), false, "off")
 end)
 feature("MEMBER-6", "threat on the mob, in steps", function()
-  for pct, c in pairs({ [20] = "low", [60] = "yellow", [80] = "orange", [110] = "red" }) do
+  for pct, c in pairs({ [20] = "low", [60] = "low", [80] = "orange", [110] = "red" }) do
     local row, w = Look({ threat = pct })
     w.enemy()
     local want = w.ns.THREAT[c]

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Threat strip: no more yellow. Gray under 75%, orange at 75-99%, red at 100%. The "one pointer at a time" tooltip line is red now.
 - TARGET ARROW: while one row has the pointer, the other row's POINTER tooltip says picking it moves the pointer there (one pointer at a time).
 - TARGET ARROW: Party BOX and Member BOX can both be picked: the group you're on and your target each get a gold box, no pointer (the group's box stands a little further out so the two never run together). The pointer still goes on one of them at most.
 - Offline healers: no mana strip.
